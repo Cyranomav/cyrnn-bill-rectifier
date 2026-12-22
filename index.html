@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyrnn the bill rectifier</title>
+<meta name="claude:search" content="Cyrnn is a bill checking and rectification tool. Add a tender, rate agreement, the previous bill and the current bill; it reads PDFs, scanned pages, photos, Excel and Word files, checks rates, units, measurement book quantities, arithmetic, taxes and deductions, highlights every issue and builds a corrected bill in the previous bill's format. A glowing 3D scanner sweeps a floating bill on a dark futuristic screen; works like a running account bill checker, invoice audit or contract bill verification desk.">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--s1:#111c45;--s2:#17245a;--line:#2a3a7a;--ink:#eef1ff;--mut:#aab4dc;--blue:#3b4fd8;--teal:#4fc1c6;--yel:#f7e463;--red:#e8452c;--hi:var(--red);--md:#f5a524;--lo:var(--teal)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800}
+h3{font-size:19px;font-weight:700}
+a{color:var(--teal)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+html{scroll-padding-top:72px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:1px solid var(--line);background:linear-gradient(90deg,#0b1433,#101d55 60%,#0b1433)}
+.brand{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;padding:22px 0 14px}
+.brand h1{font-size:clamp(34px,5vw,52px);font-weight:800;letter-spacing:-.5px}
+.brand p{margin:0 0 6px;color:var(--mut)}
+.mark{width:46px;height:46px;flex:none;align-self:center}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{flex:none;padding:12px 16px;color:var(--mut);text-decoration:none;font-weight:700;border-bottom:3px solid transparent;min-height:44px}
+nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--yel)}
+nav.tabs a span{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:11px;background:var(--red);color:#fff;font-size:13px;text-align:center}
+.verdict{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:20px 0}
+.verdict>div{background:var(--s1);padding:14px 16px}
+.verdict b{display:block;font:800 clamp(20px,2.6vw,30px)/1.1 "Red Hat Display",sans-serif;margin-top:4px;overflow-wrap:anywhere}
+.verdict small{color:var(--mut);font-size:13px}
+.verdict .over b{color:var(--red)}.verdict .under b{color:var(--teal)}
+.bar{height:10px;border-radius:5px;background:var(--s2);overflow:hidden;display:flex;margin-top:8px}
+.bar i{display:block;height:100%}
+@media(max-width:760px){.verdict{grid-template-columns:repeat(2,minmax(0,1fr))}}
+section.view{display:none;padding-bottom:60px}
+section.view.on{display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:16px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:16px;background:var(--s1);transition:border-color .15s,background .15s;display:flex;flex-direction:column;gap:10px}
+.drop.over{border-color:var(--yel);background:var(--s2)}
+.drop .hint{color:var(--mut);font-size:14px;margin:0}
+.role-dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:baseline}
+button,.btn{font:700 15px "Red Hat Text",sans-serif;border:1px solid var(--line);background:var(--s2);color:var(--ink);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--teal)}
+button.pri{background:var(--yel);color:#0b1433;border-color:var(--yel)}
+button.ghost{background:transparent}
+button.sm{min-height:34px;padding:5px 10px;font-size:14px}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input,select,textarea{font:16px "Red Hat Text",sans-serif;background:#0d1740;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;width:100%}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+.field{margin-bottom:12px}
+.files{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.files li{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.files .nm{font-weight:700;overflow-wrap:anywhere}
+.chip{display:inline-block;font-size:13px;padding:2px 9px;border-radius:20px;background:var(--s2);color:var(--mut);border:1px solid var(--line)}
+.chip.ok{color:#0b1433;background:var(--teal);border-color:var(--teal)}
+.chip.warn{color:#0b1433;background:var(--yel);border-color:var(--yel)}
+.chip.err{color:#fff;background:var(--red);border-color:var(--red)}
+.chip.ai{color:#fff;background:var(--blue);border-color:var(--blue)}
+.muted{color:var(--mut)}
+.small{font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-weight:700;color:var(--mut);background:var(--s2);position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.ed input{min-height:34px;padding:4px 6px;font-size:14px;border-radius:6px;background:transparent;border-color:transparent}
+.ed input:hover,.ed input:focus{border-color:var(--line);background:#0d1740}
+.ed td{padding:2px 3px}
+.ed td.n input{text-align:right}
+td.f-high{background:rgba(232,69,44,.28);box-shadow:inset 3px 0 var(--red)}
+td.f-med{background:rgba(245,165,36,.22);box-shadow:inset 3px 0 var(--md)}
+td.f-low{background:rgba(79,193,198,.16);box-shadow:inset 3px 0 var(--teal)}
+tr.dim td{opacity:.55}
+s.was{color:var(--mut);font-size:12px;display:block}
+.issues{display:flex;flex-direction:column;gap:10px}
+.issue{background:var(--s1);border:1px solid var(--line);border-left:6px solid var(--teal);border-radius:12px;padding:12px 14px}
+.issue.high{border-left-color:var(--red)}.issue.med{border-left-color:var(--md)}
+.issue h4{margin:0 0 4px;font-size:16px}
+.issue p{margin:0;color:var(--mut);font-size:14px}
+.issue .imp{font-weight:700;color:var(--ink);white-space:nowrap}
+.sev{font-size:12px;font-weight:700;padding:2px 8px;border-radius:12px;margin-right:6px}
+.sev.high{background:var(--red);color:#fff}.sev.med{background:var(--md);color:#0b1433}.sev.low{background:var(--teal);color:#0b1433}
+.filters button[aria-pressed=true]{background:var(--ink);color:#0b1433}
+.viewer{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;background:#081030;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:520px;overflow:auto}
+mark{background:var(--yel);color:#0b1433;border-radius:2px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.thumbs canvas,.thumbs img{height:180px;border-radius:6px;border:1px solid var(--line);background:#fff;flex:none;cursor:zoom-in}
+.bigpage{max-width:100%;border-radius:8px;background:#fff;margin-top:10px}
+.sheet{background:#fff;color:#111;border-radius:12px;padding:22px;font-size:13px}
+.sheet h3{color:#0b1433;font-size:20px;text-align:center}
+.sheet table th{background:#e9ecf7;color:#0b1433;position:static;border:1px solid #c8cde0}
+.sheet table td{border:1px solid #d6dae8}
+.sheet td.f-high{background:#fde3de;box-shadow:none}.sheet td.f-med{background:#fff1d6;box-shadow:none}.sheet td.f-low{background:#e1f6f7;box-shadow:none}
+.sheet s.was{color:#9a3020}
+.sheet .metaG{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 18px;margin:12px 0}
+.sheet .sum{max-width:520px;margin-left:auto;margin-top:12px}
+.sheet .sum td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.sheet .net td{font-weight:800;font-size:15px;border-top:2px solid #0b1433}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:520px;overflow:auto;padding:4px}
+.msg{padding:10px 14px;border-radius:12px;max-width:85%;white-space:pre-wrap}
+.msg.u{align-self:flex-end;background:var(--blue)}
+.msg.a{align-self:flex-start;background:var(--s2)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#0b1433;padding:10px 16px;border-radius:10px;font-weight:700;z-index:50;max-width:90vw;display:none}
+.modal{position:fixed;inset:0;background:rgba(5,10,30,.78);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+.modal.on{display:flex}
+.modal .card{max-width:720px;width:100%;max-height:92vh;overflow:auto}
+video{width:100%;border-radius:10px;background:#000}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.steps span{font-size:14px;padding:4px 10px;border-radius:20px;border:1px solid var(--line);color:var(--mut)}
+.steps span.done{background:var(--teal);color:#0b1433;border-color:var(--teal)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.clause{border-top:1px solid var(--line);padding:10px 0}
+.clause q{display:block;color:var(--mut);font-size:14px;margin:4px 0}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--mut);border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}*{transition:none!important}}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding:20px 0 40px}
+/* ---- futuristic 3D layer ---- */
+:root{--bg:#060b22;--s1:rgba(18,30,78,.62);--s2:rgba(32,50,118,.66);--line:rgba(96,150,255,.28);--cy:#39e6ff;--red:#ff4d3d;--glow:0 0 0 1px rgba(57,230,255,.18),0 18px 50px -20px rgba(57,230,255,.45)}
+body{background:radial-gradient(1100px 560px at 85% -10%,rgba(59,79,216,.38),transparent 60%),radial-gradient(800px 480px at -10% 35%,rgba(57,230,255,.12),transparent 60%),var(--bg);background-attachment:fixed}
+body::before{content:"";position:fixed;left:-20%;right:-20%;bottom:0;height:42vh;pointer-events:none;z-index:-1;background-image:linear-gradient(rgba(57,230,255,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(57,230,255,.13) 1px,transparent 1px);background-size:64px 64px;transform:perspective(420px) rotateX(62deg);transform-origin:bottom;-webkit-mask-image:linear-gradient(transparent,#000 75%);mask-image:linear-gradient(transparent,#000 75%)}
+header.top{background:linear-gradient(180deg,rgba(6,11,34,.2),rgba(6,11,34,.85));border-bottom-color:rgba(57,230,255,.25)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:8px}
+#scene{width:100%;height:270px;display:block}
+@media(max-width:760px){.hero{grid-template-columns:1fr}#scene{height:190px;order:-1}}
+h1,h2{font-family:Orbitron,"Red Hat Display",sans-serif;letter-spacing:.5px}
+.brand h1{font-size:clamp(36px,5.5vw,56px);text-shadow:0 0 24px rgba(57,230,255,.55)}
+.brand{padding:18px 0 10px}
+.status3d{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:2px 0 14px;padding:6px 12px;border:1px solid var(--line);border-radius:20px;background:var(--s1)}
+.status3d i{width:9px;height:9px;border-radius:50%;background:var(--cy);box-shadow:0 0 10px var(--cy)}
+.status3d.bad i{background:var(--red);box-shadow:0 0 10px var(--red)}.status3d.good i{background:#4fe0a0;box-shadow:0 0 10px #4fe0a0}
+nav.tabs a[aria-current=page]{border-color:var(--cy);text-shadow:0 0 12px rgba(57,230,255,.7)}
+.card,.drop,.issue,.files li{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.card,.drop{box-shadow:var(--glow)}
+.verdict{background:none;border:0;gap:12px;overflow:visible}
+.verdict>div{border:1px solid var(--line);border-radius:16px;box-shadow:var(--glow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.verdict b{font-family:Orbitron,"Red Hat Display",sans-serif;font-size:clamp(18px,2.3vw,26px)}
+.tilt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(0);transition:transform .25s ease;will-change:transform}
+button.pri{background:linear-gradient(90deg,#39e6ff,#4a7dff);border-color:transparent;color:#04102e;box-shadow:0 0 22px -4px rgba(57,230,255,.7)}
+button:hover,.btn:hover{border-color:var(--cy);box-shadow:0 0 16px -4px rgba(57,230,255,.6)}
+input,select,textarea{background:rgba(5,10,32,.72)}
+.drop.over{border-color:var(--cy);box-shadow:0 0 30px -6px rgba(57,230,255,.8)}
+td.fixed input,td.fixed{box-shadow:inset 0 0 0 1px var(--cy);background:rgba(57,230,255,.1)}
+.checklist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.checklist span{font-size:13px;padding:3px 10px;border-radius:20px;border:1px solid var(--line);background:var(--s1)}
+.checklist span.ok{border-color:rgba(79,224,160,.6);color:#9ff0cf}.checklist span.bad{border-color:var(--red);color:#ffb3aa}
+.conf{font-size:13px}
+.match td{vertical-align:middle}
+@media(prefers-reduced-motion:reduce){.tilt{transform:none}}
+@media(max-width:600px){.verdict b{font-size:16px;overflow-wrap:normal;white-space:nowrap}.verdict>div{padding:12px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <div class="hero"><div>
+  <div class="brand">
+   <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="4" width="30" height="40" rx="4" fill="#3b4fd8"/><rect x="12" y="11" width="18" height="3" rx="1.5" fill="#eef1ff"/><rect x="12" y="18" width="14" height="3" rx="1.5" fill="#eef1ff"/><rect x="12" y="25" width="16" height="3" rx="1.5" fill="#e8452c"/><circle cx="34" cy="34" r="11" fill="#f7e463"/><path d="M28.5 34.5l4 4 7-8" stroke="#0b1433" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <h1>Cyrnn</h1>
+   <p>the bill rectifier · reads the tender, agreement and last bill, checks this month's bill, and writes the corrected one</p>
+  </div>
+  <div class="status3d" id="status3d"><i></i><span id="status3dT">Scanner ready — add documents</span></div>
+  </div><canvas id="scene" aria-hidden="true"></canvas></div>
+  <nav class="tabs" aria-label="Sections">
+   <a href="#documents">1 · Documents</a>
+   <a href="#data">2 · Bill data</a>
+   <a href="#checks">3 · Issues <span id="issueCount" hidden></span></a>
+   <a href="#corrected">4 · Corrected bill</a>
+   <a href="#ask">Ask the documents</a>
+   <a href="#settings">Rules &amp; sector</a>
+   <a href="#security">Security</a>
+  </nav>
+ </div>
+</header>
+
+<main class="wrap">
+ <div class="verdict" id="verdict">
+  <div class="tilt"><small>Net claimed in current bill</small><b id="vBilled">—</b></div>
+  <div class="tilt"><small>Correct net payable</small><b id="vCorrect">—</b></div>
+  <div id="vDiffBox" class="tilt"><small>Difference</small><b id="vDiff">—</b><div class="bar" id="vBar"></div></div>
+  <div class="tilt"><small>Issues found</small><b id="vIssues">0</b><small id="vSplit">Add documents to begin</small></div>
+ </div>
+
+ <!-- DOCUMENTS -->
+ <section class="view" id="v-documents">
+  <div class="row between" style="margin-bottom:12px">
+   <div><h2>Give Cyrnn the paperwork</h2><p class="muted" style="margin:6px 0 0">PDF, scanned PDF, photos, Excel, CSV, Word or text. Drop files on the right box, or scan pages with the camera.</p></div>
+   <div class="row">
+    <button id="btnSample" class="ghost">Load a worked example</button>
+    <button id="btnCam">Scan with camera</button>
+    <button id="btnAiAll" class="pri" hidden>Read everything with AI</button>
+   </div>
+  </div>
+  <div class="steps" id="steps"></div>
+  <div class="grid4" id="drops"></div>
+  <p class="small muted" id="aiNote" style="margin-top:12px">Reading PDFs, spreadsheets and Word files works on this device. Photos and scanned pages need AI reading, which turns on when Cyrnn is opened in Claude.</p>
+
+  <div class="grid2" style="margin-top:18px">
+   <div class="card">
+    <div class="row between"><h3>Document viewer</h3><span class="chip" id="vwName">Nothing open</span></div>
+    <div class="row" style="margin:10px 0"><input id="vwSearch" placeholder="Search inside the open document (rate, GST, item 3.2 …)" aria-label="Search document"><span class="small muted" id="vwHits"></span></div>
+    <div class="thumbs" id="vwThumbs"></div>
+    <div id="vwBig"></div>
+    <div class="viewer" id="vwText">Open any document with View to read and search it here.</div>
+   </div>
+   <div class="card">
+    <div class="row between"><h3>Clauses found in the agreement</h3><button class="sm" id="btnClauseAi" hidden>Deep read with AI</button></div>
+    <p class="small muted" style="margin:6px 0 0">Cyrnn scans the tender and agreement for tax, deduction, deviation, escalation and penalty terms. Apply a value to use it in the checks.</p>
+    <div id="clauses"><p class="muted">No agreement text read yet.</p></div>
+   </div>
+  </div>
+  <div class="row" style="margin-top:18px">
+   <button id="btnSaveProj">Save project file</button>
+   <label class="btn" for="projIn" style="margin:0">Open project file</label><input type="file" id="projIn" accept=".json" hidden>
+   <button id="btnReset" class="ghost">Start over</button>
+  </div>
+ </section>
+
+ <!-- DATA -->
+ <section class="view" id="v-data">
+  <div class="row between" style="margin-bottom:12px">
+   <div><h2>What Cyrnn read</h2><p class="muted" style="margin:6px 0 0">Every value is editable. Fix anything the scan misread; the checks update as you type.</p></div>
+  </div>
+  <div id="dataTables"></div>
+ </section>
+
+ <!-- CHECKS -->
+ <section class="view" id="v-checks">
+  <div class="row between" style="margin-bottom:12px">
+   <div><h2 id="chkTitle">Issues in the current bill</h2><p class="muted" style="margin:6px 0 0" id="chkSub"></p></div>
+   <div class="row"><button id="btnAiReview" class="pri" hidden>AI expert panel scan</button><button id="btnCopyIssues">Copy issue list</button></div>
+  </div>
+  <p class="small muted" style="margin:0 0 6px">Checks run on this bill</p>
+  <div class="checklist" id="checkList"></div>
+  <div class="row filters" id="filters" style="margin-bottom:12px"></div>
+  <div class="grid2">
+   <div class="issues" id="issues"></div>
+   <div class="card"><h3>Current bill, highlighted</h3><p class="small muted">Red is wrong money, amber needs a look, teal is a note. Hover or tap a cell for the reason.</p><div class="tbl" id="hlTable"></div></div>
+  </div>
+ </section>
+
+ <!-- CORRECTED -->
+ <section class="view" id="v-corrected">
+  <div class="row between" style="margin-bottom:12px">
+   <div><h2>Corrected bill</h2><p class="muted" style="margin:6px 0 0" id="fmtNote">Laid out in the previous bill's format.</p></div>
+   <div class="row">
+    <button class="pri" id="btnXlsx">Excel (.xlsx)</button>
+    <button id="btnPdf">PDF</button>
+    <button id="btnCsv">CSV</button>
+    <button id="btnCopyBill">Copy table</button>
+   </div>
+  </div>
+  <div class="row" style="margin-bottom:12px">
+   <label class="row small" style="margin:0;color:var(--ink)"><input type="checkbox" id="showWas" style="width:auto;min-height:0" checked> Show the billed value under each correction</label>
+  </div>
+  <div class="sheet scroll" id="sheet"></div>
+ </section>
+
+ <!-- ASK -->
+ <section class="view" id="v-ask">
+  <h2>Ask the documents</h2>
+  <p class="muted">Ask about any clause, rate or figure across everything you added. Answers quote the documents.</p>
+  <div class="card">
+   <div class="chat" id="chat"><div class="msg a">Try: "What is the escalation clause?", "Which items exceed the tendered quantity?", "Is labour cess deductible on this contract?"</div></div>
+   <form id="askForm" class="row" style="margin-top:12px"><input id="askIn" placeholder="Ask a question about the tender, agreement or bills" aria-label="Question"><button class="pri" type="submit">Ask</button></form>
+   <p class="small muted" id="askNote"></p>
+  </div>
+ </section>
+
+ <!-- SETTINGS -->
+ <section class="view" id="v-settings">
+  <h2>Rules &amp; sector</h2>
+  <p class="muted">Defaults follow common Indian contract practice. Your agreement overrides them: set what it says.</p>
+  <div class="grid2">
+   <div class="card">
+    <h3 style="margin-bottom:12px">Sector and money</h3>
+    <div class="field"><label for="s_sector">Sector preset</label><select id="s_sector"></select></div>
+    <div class="kv">
+     <div class="field"><label for="s_cur">Currency symbol</label><input id="s_cur"></div>
+     <div class="field"><label for="s_tol">Rounding tolerance</label><input id="s_tol" inputmode="decimal"></div>
+     <div class="field"><label for="s_round">Round amounts to</label><select id="s_round"><option value="paisa">Paisa (2 decimals)</option><option value="rupee">Nearest rupee</option></select></div>
+     <div class="field"><label for="s_gstType">GST shown as</label><select id="s_gstType"><option value="single">One GST line</option><option value="cgst">CGST + SGST (within state)</option><option value="igst">IGST (inter-state)</option></select></div>
+    </div>
+    <h3 style="margin:8px 0 12px">Taxes and deductions (%)</h3>
+    <div class="kv">
+     <div class="field"><label for="s_gst">GST added</label><input id="s_gst" inputmode="decimal"></div>
+     <div class="field"><label for="s_tds">Income tax (TDS)</label><input id="s_tds" inputmode="decimal"></div>
+     <div class="field"><label for="s_tdsg">GST TDS</label><input id="s_tdsg" inputmode="decimal"></div>
+     <div class="field"><label for="s_sd">Security deposit</label><input id="s_sd" inputmode="decimal"></div>
+     <div class="field"><label for="s_ret">Retention</label><input id="s_ret" inputmode="decimal"></div>
+     <div class="field"><label for="s_cess">Labour cess</label><input id="s_cess" inputmode="decimal"></div>
+    </div>
+    <h3 style="margin:8px 0 6px">Other recoveries this bill</h3>
+    <p class="small muted" style="margin:0 0 8px">Advance recovery, material issued, penalty, water and power charges and so on.</p>
+    <div id="recov"></div>
+    <button class="sm" id="addRecov">Add recovery</button>
+   </div>
+   <div class="card">
+    <h3 style="margin-bottom:12px">How to correct</h3>
+    <div class="field"><label for="s_rateRule">Rate to pay</label><select id="s_rateRule"><option value="agreement">Agreement rate, always</option><option value="lower">Lower of billed and agreement rate</option></select></div>
+    <div class="field"><label for="s_qtyTrust">Quantity to trust</label><select id="s_qtyTrust"><option value="cum">Up-to-date (measured) quantity; this bill = up-to-date − previous</option><option value="this">This bill quantity as claimed</option></select></div>
+    <div class="field"><label for="s_dev">Allowed quantity deviation over agreement (%) — blank for no limit</label><input id="s_dev" inputmode="decimal"></div>
+    <div class="field"><label for="s_cap">Quantity beyond the allowed deviation</label><select id="s_cap"><option value="cap">Hold the excess until approved</option><option value="keep">Pay it, but flag it</option></select></div>
+    <div class="field"><label for="s_extra">Items not in the agreement</label><select id="s_extra"><option value="hold">Hold until a rate is approved</option><option value="keep">Pay as billed, but flag</option></select></div>
+    <div class="field"><label for="s_gstBase">GST TDS and income tax worked on</label><select id="s_gstBase"><option value="gross">Value of work (before GST)</option><option value="withgst">Value including GST</option></select></div>
+   </div>
+   <div class="card" id="aiCard">
+    <h3 style="margin-bottom:8px">AI connection</h3>
+    <p class="small muted" id="aiConnState" style="margin:0 0 10px">Checking…</p>
+    <div id="keyBox" hidden>
+     <p class="small muted" style="margin:0 0 10px">On the public website, AI features use your own Anthropic API key (from platform.claude.com → API keys). It goes straight from this browser to Anthropic and nowhere else. Use a key with a spending limit.</p>
+     <form id="keyForm" autocomplete="off">
+      <div class="field"><label for="apiKeyIn">Anthropic API key</label><input type="password" id="apiKeyIn" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></div>
+      <label class="row small" style="margin:0 0 10px;color:var(--ink)"><input type="checkbox" id="keyRemember" style="width:auto;min-height:0"> Remember on this device (otherwise forgotten when the tab closes)</label>
+      <div class="row"><button class="pri" type="submit">Connect</button><button type="button" class="ghost" id="keyForget">Forget key</button></div>
+     </form>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <!-- SECURITY -->
+ <section class="view" id="v-security">
+  <h2>Security</h2>
+  <p class="muted">Bills carry money, bank and tax details. These controls keep them private and make every change traceable.</p>
+  <div class="grid4" id="secCards" style="margin-bottom:16px"></div>
+  <div class="grid2">
+   <div class="card">
+    <h3 style="margin-bottom:10px">Privacy controls</h3>
+    <label class="row small" style="margin:0 0 10px;color:var(--ink)"><input type="checkbox" id="secMask" style="width:auto;min-height:0"> Mask PAN, GSTIN, Aadhaar, bank account, IFSC, phone and email before any text goes to AI</label>
+    <label class="row small" style="margin:0 0 10px;color:var(--ink)"><input type="checkbox" id="secNoStore" style="width:auto;min-height:0"> Don't keep any bill data in this browser after the tab closes</label>
+    <p class="small muted">Photos and scanned pages are sent to AI as images, so masking cannot hide details printed on them. Use AI reading on scans only when that is acceptable.</p>
+    <div class="row"><button id="btnWipe" class="ghost">Wipe all data from this device</button></div>
+    <h3 style="margin:18px 0 8px">Seal check</h3>
+    <p class="small muted" style="margin:0 0 8px">Every corrected bill carries a SHA-256 seal of its figures. Paste a seal from a printed or exported bill to see whether it still matches the figures here.</p>
+    <form id="sealForm" class="row"><input id="sealIn" placeholder="Seal, e.g. 3F9A-…" aria-label="Seal to check" spellcheck="false"><button type="submit">Check</button></form>
+    <p class="small" id="sealOut"></p>
+   </div>
+   <div class="card">
+    <div class="row between"><h3>Audit trail</h3><span class="chip" id="chainState">—</span></div>
+    <p class="small muted" style="margin:6px 0 10px">Every file, edit, AI action and export, linked in a SHA-256 hash chain. Changing any past entry breaks the chain.</p>
+    <div class="tbl"><table class="stack"><thead><tr><th>When</th><th>Action</th><th>Detail</th></tr></thead><tbody id="auditRows"></tbody></table></div>
+   </div>
+  </div>
+ </section>
+</main>
+<footer><div class="wrap">Cyrnn checks arithmetic and contract terms you give it. Confirm statutory rates and approvals with your contract and engineer-in-charge before payment. Your files stay in this browser unless you use AI reading, which sends their text to Claude.</div></footer>
+
+<div class="modal" id="camModal" role="dialog" aria-modal="true" aria-label="Camera scan">
+ <div class="card">
+  <div class="row between"><h3>Scan a page</h3><button class="sm ghost" id="camClose">Close</button></div>
+  <div class="field" style="margin-top:10px"><label for="camRole">This page belongs to</label><select id="camRole"></select></div>
+  <video id="camVideo" playsinline muted></video>
+  <p class="small muted" id="camMsg"></p>
+  <div class="row"><button class="pri" id="camShot">Capture page</button><label class="btn" for="camFile" style="margin:0">Take or pick a photo instead</label><input type="file" id="camFile" accept="image/*" capture="environment" hidden multiple></div>
+ </div>
+</div>
+<div class="modal" id="pwModal" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+ <div class="card" style="max-width:460px">
+  <h3 id="pwTitle">Password</h3>
+  <p class="small muted" id="pwMsg" style="margin:8px 0 12px"></p>
+  <form id="pwForm" autocomplete="off">
+   <div class="field"><label for="pwIn">Password</label><input type="password" id="pwIn" autocomplete="new-password"></div>
+   <div class="field" id="pw2Box"><label for="pw2In">Type it again</label><input type="password" id="pw2In" autocomplete="new-password"></div>
+   <p class="small" id="pwErr" style="color:#ffb3aa;margin:0 0 8px"></p>
+   <div class="row"><button class="pri" type="submit" id="pwOk">OK</button><button type="button" class="ghost" id="pwSkip">Save without password</button><button type="button" class="ghost" id="pwCancel">Cancel</button></div>
+  </form>
+ </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js" integrity="sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js" integrity="sha384-nFoSjZIoH3CCp8W639jJyQkuPHinJ2NHe7on1xvlUA7SuGfJAfvMldrsoAVm6ECz" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" integrity="sha384-fCAW/rDWORTbQXSiB7mOg0QtQ5c+r0f544y6XoKjuVva0nMBlCpNUjiFeG5iMdS3" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{if(v==null||v==='')return null;if(typeof v==='number')return isFinite(v)?v:null;let s=String(v).trim().replace(/[₹$€£¥,\s]|rs\.?|inr|\/-/gi,'');if(/^\(.*\)$/.test(s))s='-'+s.slice(1,-1);if(!/^-?\d*\.?\d+$/.test(s))return null;const n=parseFloat(s);return isFinite(n)?n:null};
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+const r3=n=>Math.round((n+Number.EPSILON)*1000)/1000;
+const uid=()=>Math.random().toString(36).slice(2,10);
+const sum=(a,f)=>a.reduce((t,x)=>t+(Number(x[f])||0),0);
+const money=n=>n==null||isNaN(n)?'—':(n<0?'−':'')+S.settings.cur+Math.abs(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const qf=n=>n==null||n===''||isNaN(n)?'':Number(n).toLocaleString('en-IN',{maximumFractionDigits:3});
+const rf=n=>n==null||n===''||isNaN(n)?'':Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3800)};
+const FILES={};
+const ROLES={agreement:{name:'Tender, agreement or rate schedule',short:'Agreement',color:'#3b4fd8',hint:'BOQ, schedule of rates, work order, tender with quoted rates and conditions.'},prev:{name:'Previous month bill',short:'Previous bill',color:'#4fc1c6',hint:'Last passed bill. Its layout becomes the format of the corrected bill.'},cur:{name:'Present month bill',short:'Current bill',color:'#f7e463',hint:'The bill to check and rectify.'},mb:{name:'Measurement book (MB)',short:'MB',color:'#4fe0a0',hint:'Measured quantities up to date. Bill quantities are checked against it.'},other:{name:'Supporting documents',short:'Supporting',color:'#aab4dc',hint:'Measurement book, challans, approvals, deviation orders, letters.'}};
+const SECTORS={
+ civil:{name:'Civil and construction works',gst:18,tds:2,tdsg:2,sd:5,ret:0,cess:1,dev:25},
+ electrical:{name:'Electrical and mechanical works',gst:18,tds:2,tdsg:2,sd:5,ret:0,cess:1,dev:25},
+ roads:{name:'Roads, bridges and infrastructure',gst:12,tds:2,tdsg:2,sd:5,ret:5,cess:1,dev:25},
+ supply:{name:'Supply and procurement',gst:18,tds:0.1,tdsg:2,sd:0,ret:0,cess:0,dev:10},
+ services:{name:'Services, manpower and facility management',gst:18,tds:2,tdsg:2,sd:0,ret:0,cess:0,dev:''},
+ it:{name:'IT, software and consultancy',gst:18,tds:10,tdsg:2,sd:0,ret:0,cess:0,dev:''},
+ transport:{name:'Transport and logistics',gst:12,tds:2,tdsg:0,sd:0,ret:0,cess:0,dev:10},
+ utilities:{name:'Utilities, O&M and annual maintenance',gst:18,tds:2,tdsg:2,sd:0,ret:5,cess:0,dev:10},
+ health:{name:'Healthcare and medical supply',gst:12,tds:2,tdsg:2,sd:0,ret:0,cess:0,dev:10},
+ custom:{name:'Custom — set every rate yourself'}
+};
+const UNITS=/^(cum|cu\.?m|m3|m³|sqm|sq\.?m|m2|m²|rmt|rm|r\.?m|m|mtr|metre|meter|km|kg|kgs|mt|t|tonne|tonnes|ton|qtl|quintal|nos?|no\.|numbers?|each|ea|pcs?|piece|set|sets|pair|ls|l\.s\.?|lump ?sum|job|lot|hr|hrs|hour|hours|day|days|month|months|mon|ltr|litre|liter|l|kl|kwh|kw|kva|sft|sqft|cft|cuft|rft|bag|bags|box|trip|trips|shift|unit|units|point|points|lm|visit)$/i;
+const blankBill=()=>({meta:{},items:[],headers:[],summary:{lines:[]}});
+const DEF={settings:{sector:'civil',cur:'₹',gst:18,tds:2,tdsg:2,sd:5,ret:0,cess:1,dev:25,tol:1,rateRule:'agreement',qtyTrust:'cum',cap:'cap',extra:'hold',gstBase:'gross',round:'paisa',gstType:'single',recov:[]},docs:[],rates:[],mb:[],match:{},prev:blankBill(),cur:blankBill(),aiIssues:[],clauses:[],chat:[],filter:'all',sec:{mask:true,noStore:false},audit:[],auditBase:null};
+let S=structuredClone(DEF);
+let A=null; // last analysis
+const KEY='cyrnn.v1',NOSTORE='cyrnn.nostore',KKEY='cyrnn.k';
+
+/* ---------- security helpers ---------- */
+const enc=new TextEncoder(),dec=new TextDecoder();
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const sha256hex=async s=>hex(await crypto.subtle.digest('SHA-256',enc.encode(s)));
+const b64e=b=>{let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode(...u.subarray(i,i+0x8000));return btoa(s)};
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function deriveKey(pw,salt,iter){const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encryptText(txt,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=310000;const k=await deriveKey(pw,salt,iter);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(txt));return JSON.stringify({cyrnnEncrypted:1,alg:'AES-256-GCM/PBKDF2-SHA256',iter,salt:b64e(salt),iv:b64e(iv),data:b64e(ct)})}
+async function decryptText(o,pw){const k=await deriveKey(pw,b64d(o.salt),o.iter);return dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(o.iv)},k,b64d(o.data)))}
+// personal and banking identifiers are masked before any text is sent to AI
+const MASKS=[[/\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b/g,'[GSTIN]'],[/\b[A-Z]{5}\d{4}[A-Z]\b/g,'[PAN]'],[/\b[A-Z]{4}0[A-Z0-9]{6}\b/g,'[IFSC]'],[/\b\d{4}[ -]\d{4}[ -]\d{4}\b/g,'[AADHAAR]'],[/((?:a\/c|acct?|account|bank)\s*(?:no\.?|number|#)?\s*[:\-]?\s*)\d{9,18}\b/gi,'$1[ACCOUNT]'],[/[\w.+-]+@[\w-]+\.[\w.-]+/g,'[EMAIL]'],[/(^|[^\d,.])((?:\+91[\s-]?)?[6-9]\d{9})(?![\d,]|\.\d)/g,'$1[PHONE]']];
+const mask=t=>{t=String(t??'');if(!S.sec?.mask)return t;for(const[re,r]of MASKS)t=t.replace(re,r);return t};
+// spreadsheet formula injection guard for exported text cells
+const safeCell=v=>typeof v==='string'&&/^[=+\-@\t\r]/.test(v)?"'"+v:v;
+const aoaSafe=a=>a.map(r=>r.map(safeCell));
+// tamper-evident audit trail (SHA-256 hash chain)
+let auditQ=Promise.resolve();
+function log(act,detail=''){
+ const t=new Date().toISOString(),d=String(detail).slice(0,200);
+ auditQ=auditQ.then(async()=>{const prev=S.audit.length?S.audit[S.audit.length-1].h:(S.auditBase||'GENESIS');const h=await sha256hex(prev+'|'+t+'|'+act+'|'+d);S.audit.push({t,act,detail:d,h});
+  if(S.audit.length>2000){const cut=S.audit.length-2000;S.auditBase=S.audit[cut-1].h;S.audit.splice(0,cut)}
+  save();if(location.hash==='#security')renderSecurity()}).catch(()=>{});
+}
+async function verifyChain(){let prev=S.auditBase||'GENESIS';for(let i=0;i<S.audit.length;i++){const e=S.audit[i];if(await sha256hex(prev+'|'+e.t+'|'+e.act+'|'+e.detail)!==e.h)return i;prev=e.h}return -1}
+const deb={};function logLater(key,act,mk,ms=1500){clearTimeout(deb[key]?.t);const o=deb[key]||(deb[key]={});o.t=setTimeout(()=>{log(act,mk(o));delete deb[key]},ms);return o}
+
+/* ---------- column / label classification ---------- */
+function fieldOf(h){
+ h=String(h??'').toLowerCase().replace(/\s+/g,' ').trim();
+ if(!h)return null;
+ if(/remark|note|observ|comment/.test(h))return 'remarks';
+ if(/(^|\b)(rate|unit price|price|unit cost|rate per)/.test(h)&&!/amount|value/.test(h))return 'rate';
+ if(/^(s\.? ?no|sl|sr|si\.? ?no|item ?no|item code|code|boq|ref|no\.?$|#|item ?#|serial)/.test(h))return 'code';
+ if(/^unit$|^units?$|uom|^unit of|^per$/.test(h))return 'unit';
+ if(/desc|particular|item of work|specification|name of (the )?item|^items?$|^item name|^work|nature of|^service|^material/.test(h))return 'desc';
+ const isAmt=/amount|amt|value|\brs\b|₹|inr|cost/.test(h)&&!/qty|quantity/.test(h);
+ const isQty=/qty|quantity|qnty|quan|measure/.test(h);
+ const prev=/prev|previous|last|upto last|up to last|till last|already/.test(h);
+ const cur=/this|present|current|since|now/.test(h);
+ const cum=/up ?to ?date|cumul|to ?date|gross|total qty|upto|till date|progressive/.test(h);
+ if(!isAmt&&!isQty&&!prev&&!cur&&!cum)return /total/.test(h)?'amount':null;
+ if(prev)return isAmt?'prevAmt':'prevQty';
+ if(cur)return isAmt?'amount':'thisQty';
+ if(cum)return isAmt?'cumAmt':'cumQty';
+ if(isAmt)return 'amount';
+ if(isQty)return 'qty';
+ return null;
+}
+function sumKey(l){
+ l=String(l||'').toLowerCase();
+ if(/total deduction|total recover/.test(l))return 'dedTotal';
+ if(/\bnet\b|payable|amount due|balance pay|cheque|now payable/.test(l))return 'net';
+ if(/gst.{0,8}tds|tds.{0,8}gst|tds under gst|51 of cgst/.test(l))return 'tdsg';
+ if(/\btds\b|income ?tax|tax deducted|194/.test(l))return 'tds';
+ if(/security|s\.?d\.? @|performance/.test(l))return 'sd';
+ if(/retention/.test(l))return 'ret';
+ if(/cess|bocw/.test(l))return 'cess';
+ if(/gst|cgst|sgst|igst|vat|service tax/.test(l))return 'gst';
+ if(/previous|last bill|already paid|paid upto|paid up to/.test(l))return 'prevGross';
+ if(/up ?to ?date|cumulative|progressive/.test(l))return 'cumGross';
+ if(/recover|deduct|advance|penalt|\bld\b|liquidated|less|water|electric|material issued|hire/.test(l))return 'other';
+ if(/gross|sub ?-?total|total|value of work|bill amount|amount of bill/.test(l))return 'gross';
+ return null;
+}
+const SUMRE=/\b(total|sub-?total|gst|cgst|sgst|igst|tax|tds|deduct\w*|net|payable|security|retention|cess|recover\w*|gross|advance|penalt\w*|less)\b/i;
+
+/* ---------- parsing ---------- */
+function rowText(r){return r.map(c=>String(c??'').trim()).filter(Boolean).join(' ')}
+function parseMeta(text){
+ const m={},t=String(text||'');
+ const g=(re)=>{const x=t.match(re);return x?x[1].trim().replace(/\s{2,}.*/,'').slice(0,120):''};
+ m.billNo=g(/(?:r\.?\s?a\.?\s*bill|running\s*account\s*bill|bill|invoice)\s*(?:no\.?|number|#)\s*[:\-.]?\s*([A-Za-z0-9][\w\-\/]*)/i)||g(/\b((?:\d+(?:st|nd|rd|th))\s*(?:r\.?a\.?|running)[^\n]{0,20}bill)/i);
+ m.period=g(/(?:period|for the month of|month)\s*[:\-]?\s*([^\n\t]{3,60})/i);
+ m.date=g(/\bdate[d]?\s*(?:of bill)?\s*[:\-]?\s*(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})/i);
+ m.agreementNo=g(/(?:agreement|contract|work order|w\.?o\.?|loa)\s*(?:no\.?|number)\s*[:\-.]?\s*([\w\-\/.]+)/i);
+ m.work=g(/name of (?:the )?work\s*[:\-]?\s*([^\n\t]{3,160})/i);
+ m.contractor=g(/(?:name of )?(?:contractor|vendor|supplier|agency|firm)\s*(?:name)?\s*[:\-]\s*([^\n\t]{2,100})/i);
+ for(const k in m)if(!m[k])delete m[k];
+ return m;
+}
+function headerScore(r){
+ let n=0,hasD=false,hasN=false;
+ for(const c of r){const f=fieldOf(c);if(f){n++;if(f==='desc')hasD=true;if(/rate|amount|qty|Qty/.test(f))hasN=true} }
+ return (hasD||hasN)?n:0;
+}
+function parseTable(rows,role){
+ rows=rows.filter(r=>Array.isArray(r));
+ let hi=-1,best=0;
+ for(let i=0;i<Math.min(rows.length,40);i++){const s=headerScore(rows[i]);if(s>best&&s>=3){best=s;hi=i}}
+ if(hi<0)return null;
+ let labels=rows[hi].map(c=>String(c??'').replace(/\s+/g,' ').trim());
+ const nx=rows[hi+1]||[];
+ const nxStr=nx.filter(c=>String(c??'').trim()&&num(c)==null).length, nxNum=nx.filter(c=>num(c)!=null).length;
+ let start=hi+1;
+ if(nxStr>=2&&nxNum<=1){
+  let carry='';const L=Math.max(labels.length,nx.length);const out=[];
+  for(let j=0;j<L;j++){const top=labels[j]||'';if(top)carry=top;const bot=String(nx[j]??'').trim();out.push(bot?((top||carry)+' '+bot).trim():top)}
+  labels=out;start=hi+2;
+ }
+ const fields=labels.map(fieldOf);
+ // bills: plain qty means this bill qty; agreement: agreed qty
+ const isBill=role!=='agreement';
+ fields.forEach((f,j)=>{if(f==='qty'&&isBill)fields[j]=fields.includes('thisQty')?'cumQty':'thisQty'});
+ if(!fields.includes('desc')){const j=labels.findIndex((l,k)=>!fields[k]&&l);if(j>=0)fields[j]='desc'}
+ const items=[],lines=[];
+ for(let i=start;i<rows.length;i++){
+  const r=rows[i];if(!r||!r.some(c=>String(c??'').trim()))continue;
+  const o={};fields.forEach((f,j)=>{if(f&&o[f]==null&&r[j]!==''&&r[j]!=null)o[f]=r[j]});
+  const txt=String(o.desc??'')+' '+String(o.code??'');
+  const nums=['rate','qty','thisQty','prevQty','cumQty','amount'].filter(f=>num(o[f])!=null);
+  const label=rowText(r.filter(c=>num(c)==null));
+  if((!o.desc||!String(o.desc).trim()||SUMRE.test(String(o.desc)))&&SUMRE.test(label)&&!num(o.rate)){
+   const vals=r.map(num).filter(v=>v!=null);if(vals.length)lines.push({label:label.slice(0,80),value:vals[vals.length-1]});continue;
+  }
+  if(!o.desc||!/[a-z]{2}/i.test(String(o.desc))||!nums.length)continue;
+  items.push(normItem(o,role));
+ }
+ const headers=labels.filter((l,j)=>l&&(fields[j]||true)).slice(0,16);
+ return {items,headers,lines};
+}
+function normItem(o,role){
+ const it={code:String(o.code??'').trim(),desc:String(o.desc??'').replace(/\s+/g,' ').trim(),unit:String(o.unit??'').trim()};
+ if(role==='agreement'){it.qty=num(o.qty??o.cumQty??o.thisQty);it.rate=num(o.rate);if(it.qty==null&&num(o.amount)!=null&&it.rate)it.qty=r3(num(o.amount)/it.rate)}
+ else{it.rate=num(o.rate);it.prevQty=num(o.prevQty);it.thisQty=num(o.thisQty??o.qty);it.cumQty=num(o.cumQty);it.amount=num(o.amount);if(it.amount==null&&num(o.cumAmt)!=null&&num(o.prevAmt)!=null)it.amount=r2(num(o.cumAmt)-num(o.prevAmt))}
+ return it;
+}
+function parseText(text,role){
+ const items=[],lines=[];
+ for(let raw of String(text||'').split(/\r?\n/)){
+  const line=raw.replace(/\u00a0/g,' ').trim();if(line.length<4)continue;
+  const tk=line.split(/\t+|\s{2,}|\s/).filter(Boolean);
+  const nums=[];let k=tk.length-1;
+  while(k>=0&&num(tk[k])!=null){nums.unshift(num(tk[k]));k--}
+  if(!nums.length)continue;
+  let head=tk.slice(0,k+1);
+  if(SUMRE.test(head.join(' '))&&!/^\d/.test(head[0]||'')){lines.push({label:head.join(' ').slice(0,80),value:nums[nums.length-1]});continue}
+  let code='';
+  if(head.length>1&&/^[A-Za-z]{0,4}[\-.]?\d+([.\-]\d+)*[.)]?$/.test(head[0])){code=head.shift().replace(/[.)]$/,'')}
+  else if(nums.length>=3&&head.length===0)continue;
+  let unit='';
+  if(head.length>1&&UNITS.test(head[head.length-1].replace(/[.,]$/,'')))unit=head.pop();
+  const desc=head.join(' ');
+  if(!/[a-z]{3}/i.test(desc))continue;
+  const it={code,desc,unit};
+  const n=nums;
+  if(role==='agreement'){
+   if(n.length>=3){it.qty=n[n.length-3];it.rate=n[n.length-2]}else if(n.length===2){it.qty=n[0];it.rate=n[1]}else it.rate=n[0];
+  }else{
+   if(n.length>=5){it.prevQty=n[0];it.thisQty=n[1];it.cumQty=n[2];it.rate=n[n.length-2];it.amount=n[n.length-1]}
+   else if(n.length===4){if(Math.abs(n[0]+n[1]-n[2])<1e-6){it.prevQty=n[0];it.thisQty=n[1];it.cumQty=n[2];it.rate=n[3]}else{it.prevQty=n[0];it.thisQty=n[1];it.rate=n[2];it.amount=n[3]}}
+   else if(n.length===3){it.thisQty=n[0];it.rate=n[1];it.amount=n[2]}
+   else if(n.length===2){it.thisQty=n[0];it.rate=n[1]}
+   else continue;
+  }
+  items.push(it);
+ }
+ return {items,headers:[],lines};
+}
+function applySummary(bill,lines){
+ const s={lines:lines.map(l=>({label:l.label,value:l.value,key:sumKey(l.label)}))};
+ for(const l of s.lines){if(!l.key||l.key==='other')continue;if(l.key==='gst')s.gst=(s.gst||0)+l.value;else if(s[l.key]==null)s[l.key]=l.value}
+ s.other=s.lines.filter(l=>l.key==='other').reduce((t,l)=>t+l.value,0);
+ bill.summary=s;
+}
+function autoParse(d){
+ if(!['agreement','prev','cur','mb'].includes(d.role)){scanClauses();return}
+ let res=null;const pr=d.role==='mb'?'agreement':d.role;
+ if(d.sheets)for(const sh of d.sheets){const r=parseTable(sh.rows,pr);if(r&&r.items.length&&(!res||r.items.length>res.items.length))res=r}
+ if(!res||!res.items.length){const r2_=parseText(d.text,pr);if(r2_.items.length)res=r2_}
+ if(res&&!res.lines.length&&d.text)res.lines=parseText(d.text,pr).lines;
+ const meta=parseMeta(d.text);
+ if(d.role==='mb'){if(res&&res.items.length)S.mb=mergeItems(S.mb,res.items,d)}
+ else if(d.role==='agreement'){
+  if(res&&res.items.length){S.rates=mergeItems(S.rates,res.items,d);}
+  Object.assign(S.agreementMeta||(S.agreementMeta={}),meta);
+ }else{
+  const b=S[d.role];
+  if(res&&res.items.length){b.items=mergeItems(b.items,res.items,d);if(res.headers.length&&!b.headers.length)b.headers=res.headers;if(res.lines.length)applySummary(b,res.lines)}
+  b.meta={...meta,...b.meta};
+ }
+ d.found=res?res.items.length:0;
+ scanClauses();
+}
+function mergeItems(list,items,d){
+ const firstFromDoc=!list.length||list.every(x=>x._doc===d.id)||list._replace;
+ items.forEach(i=>i._doc=d.id);
+ if(list.every(x=>x._doc===d.id))return items;
+ return list.concat(items);
+}
+
+/* ---------- document reading ---------- */
+const kindOf=f=>{const n=f.name.toLowerCase();if(/\.pdf$/.test(n)||f.type==='application/pdf')return 'pdf';if(/^image\//.test(f.type)||/\.(png|jpe?g|webp|gif|bmp|tiff?)$/.test(n))return 'image';if(/\.(xlsx|xlsm|xls|ods|csv)$/.test(n))return 'sheet';if(/\.docx$/.test(n))return 'word';if(/\.(txt|md|tsv)$/.test(n)||/^text\//.test(f.type))return 'text';return 'other'};
+async function pdfText(pdf){
+ const out=[];
+ for(let p=1;p<=pdf.numPages;p++){
+  const pg=await pdf.getPage(p);const tc=await pg.getTextContent();
+  const rows=[];
+  for(const it of tc.items){if(!it.str.trim())continue;const y=Math.round(it.transform[5]),x=it.transform[4];let r=rows.find(r=>Math.abs(r.y-y)<=3);if(!r){r={y,c:[]};rows.push(r)}r.c.push({x,s:it.str,w:it.width||0})}
+  rows.sort((a,b)=>b.y-a.y);
+  for(const r of rows){r.c.sort((a,b)=>a.x-b.x);let s='',end=null;for(const c of r.c){if(end!=null){const gap=c.x-end;s+=gap>14?'\t':gap>1.5?' ':''}s+=c.s;end=c.x+c.w}out.push(s)}
+  out.push('');
+ }
+ return out.join('\n');
+}
+async function readDoc(d,f){
+ const k=d.kind;
+ if(k==='pdf'){
+  if(!window.pdfjsLib)throw new Error('PDF reader did not load');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+  FILES[d.id].pdf=pdf;d.pages=pdf.numPages;
+  d.text=await pdfText(pdf);
+  d.sheets=[{name:'pdf',rows:d.text.split('\n').map(l=>l.split('\t'))}];
+  if(d.text.replace(/\s/g,'').length<40*pdf.numPages){d.scanned=true}
+ }else if(k==='sheet'){
+  if(!window.XLSX)throw new Error('Spreadsheet reader did not load');
+  const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});
+  d.sheets=wb.SheetNames.map(n=>({name:n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}).slice(0,3000)}));
+  d.text=d.sheets.map(s=>'## '+s.name+'\n'+s.rows.map(r=>r.join('\t')).join('\n')).join('\n\n');
+ }else if(k==='word'){
+  if(!window.mammoth)throw new Error('Word reader did not load');
+  const ab=await f.arrayBuffer();
+  const html=(await mammoth.convertToHtml({arrayBuffer:ab.slice(0)})).value;
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  d.sheets=[...doc.querySelectorAll('table')].map((t,i)=>({name:'Table '+(i+1),rows:[...t.rows].map(r=>[...r.cells].map(c=>c.textContent.replace(/\s+/g,' ').trim()))}));
+  d.text=(await mammoth.extractRawText({arrayBuffer:ab})).value;
+  if(d.sheets.length)d.text+='\n\n'+d.sheets.map(s=>'## '+s.name+'\n'+s.rows.map(r=>r.join('\t')).join('\n')).join('\n\n');
+ }else if(k==='image'){
+  d.text='';d.scanned=true;
+ }else{
+  d.text=await f.text();
+  if(/\.(csv|tsv)$/i.test(d.name)&&window.XLSX){const wb=XLSX.read(d.text,{type:'string'});d.sheets=wb.SheetNames.map(n=>({name:n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''})}))}
+  else d.sheets=[{name:'text',rows:d.text.split('\n').map(l=>l.split('\t'))}];
+ }
+}
+async function addFiles(list,role){
+ for(const f of list){
+  if(f.size>50*1024*1024){toast(f.name+' is over 50 MB and was not added');log('File refused',f.name+' (over 50 MB)');continue}
+  if(kindOf(f)==='other'){toast(f.name+': this file type is not supported');log('File refused',f.name+' (unsupported type)');continue}
+  if(S.docs.length>=60){toast('Up to 60 documents per project');continue}
+  log('File added',`${f.name} → ${ROLES[role].short} (${Math.round(f.size/1024)} KB)`);
+  const d={id:uid(),name:f.name,role,kind:kindOf(f),size:f.size,text:'',status:'reading'};
+  S.docs.push(d);FILES[d.id]={file:f};renderDocs();
+  try{await readDoc(d,f);d.status=d.scanned?'scan':'read';if(!d.scanned)autoParse(d)}
+  catch(e){d.status='error';d.err=String(e.message||e)}
+  renderDocs();recompute();
+  if(d.scanned&&AI&&AIimg)toast(d.name+' is a scan. Press "Read with AI" to read it.');
+ }
+}
+
+/* ---------- clause scanner ---------- */
+const CLAUSES=[
+ {k:'gst',label:'GST',re:/\b(gst|goods and services tax|cgst|sgst|igst)\b/i},
+ {k:'tds',label:'Income tax / TDS',re:/\b(tds|income[- ]tax|tax deducted at source|194c|194j)\b/i},
+ {k:'tdsg',label:'GST TDS',re:/gst\s*tds|tds\s*under\s*gst|section 51/i},
+ {k:'sd',label:'Security deposit',re:/security deposit|performance (security|guarantee)/i},
+ {k:'ret',label:'Retention',re:/retention/i},
+ {k:'cess',label:'Labour cess',re:/labou?r\s*(welfare\s*)?cess|bocw/i},
+ {k:'dev',label:'Quantity deviation',re:/deviation|variation in quantit|excess quantit|beyond.{0,20}quantit/i},
+ {k:'esc',label:'Price escalation',re:/escalation|price variation|price adjustment/i},
+ {k:'ld',label:'Penalty / liquidated damages',re:/liquidated damages|penalt/i},
+ {k:'pay',label:'Payment terms',re:/running (account )?bill|payment (shall|will) be|within \d+ days/i},
+ {k:'adv',label:'Advances',re:/mobili[sz]ation advance|secured advance|material advance/i},
+ {k:'dlp',label:'Defect liability',re:/defects? liability/i},
+ {k:'ins',label:'Insurance',re:/insurance/i},
+ {k:'extra',label:'Extra and substituted items',re:/extra item|substituted item|non[- ]?(tendered|scheduled|boq)/i}
+];
+function scanClauses(){
+ const docs=S.docs.filter(d=>d.role==='agreement'||d.role==='other');
+ const found=[];
+ for(const c of CLAUSES){
+  const snips=[];
+  for(const d of docs){
+   const sents=String(d.text||'').replace(/\t/g,' ').split(/(?<=[.;])\s+|\n+/);
+   for(const s of sents){if(c.re.test(s)&&s.length<600){snips.push({doc:d.name,t:s.trim()});if(snips.length>=3)break}}
+   if(snips.length>=3)break;
+  }
+  if(!snips.length)continue;
+  let pct=null;
+  if(['gst','tds','tdsg','sd','ret','cess','dev'].includes(c.k)){for(const s of snips){const m=s.t.match(/(\d+(?:\.\d+)?)\s*(%|percent|per\s*cent)/i);if(m){pct=parseFloat(m[1]);break}}}
+  found.push({k:c.k,label:c.label,pct,snips,src:'scan'});
+ }
+ const ai=S.clauses.filter(c=>c.src==='ai');
+ S.clauses=found.concat(ai);
+}
+
+/* ---------- matching ---------- */
+const STOP=new Set('the and for with including all of in to as per by at on or from a an be is etc complete including providing laying fixing'.split(' '));
+const nc=c=>String(c||'').toLowerCase().replace(/[^a-z0-9.]/g,'').replace(/(^|\.)0+(\d)/g,'$1$2').replace(/\.$/,'');
+const toks=s=>new Set(String(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)));
+function sim(a,b){const A_=toks(a),B=toks(b);if(!A_.size||!B.size)return 0;let n=0;for(const w of A_)if(B.has(w))n++;return n/Math.min(A_.size,B.size)*0.6+n/(A_.size+B.size-n)*0.4}
+const normUnit=u=>String(u||'').toLowerCase().replace(/[^a-z0-9³²]/g,'').replace(/^(cum|cubm|m3|m³|cumtr)$/,'cum').replace(/^(sqm|sqmtr|m2|m²|sqmt)$/,'sqm').replace(/^(nos|no|number|numbers|each|ea|pcs|pc|piece)$/,'no').replace(/^(rmt|rm|mtr|metre|meter|m|lm|rmtr)$/,'m').replace(/^(kgs|kg)$/,'kg').replace(/^(mt|t|tonne|tonnes|ton|tons)$/,'t').replace(/^(ls|lumpsum|lump)$/,'ls').replace(/^(sft|sqft|sqfeet|sqf|sqfts)$/,'sqft').replace(/^(cft|cuft|cft)$/,'cft').replace(/^(rft|rf|runningfeet)$/,'rft').replace(/^(qtl|quintal|quintals)$/,'qtl').replace(/^(l|ltr|litre|liter|litres)$/,'l').replace(/^(kms?)$/,'km');
+// 1 [from] = factor × [to]
+const UCONV={'t>kg':1000,'qtl>kg':100,'t>qtl':10,'sqm>sqft':10.7639,'cum>cft':35.3147,'m>rft':3.28084,'km>m':1000,'kl>l':1000};
+function convFactor(from,to){const a=normUnit(from),b=normUnit(to);if(a===b)return 1;if(UCONV[a+'>'+b])return UCONV[a+'>'+b];if(UCONV[b+'>'+a])return 1/UCONV[b+'>'+a];return null}
+const ra=n=>S.settings.round==='rupee'?Math.round(n):r2(n);
+function slipHint(exp,got){if(!exp||!got)return '';const q=got/exp;for(const k of[10,100,1000,0.1,0.01,0.001])if(Math.abs(q/k-1)<0.002)return ' Looks like a decimal-point or zero slip.';const a=String(Math.round(Math.abs(exp)*100)),b=String(Math.round(Math.abs(got)*100));if(a.length===b.length&&a!==b&&[...a].sort().join('')===[...b].sort().join(''))return ' Looks like transposed digits.';return ''}
+function matchItem(it,list){
+ if(!list.length)return null;
+ const c=nc(it.code);let byCode=null;
+ if(c)byCode=list.find(x=>nc(x.code)===c)||null;
+ let best=null,bs=0;for(const x of list){const s=sim(x.desc,it.desc);if(s>bs){bs=s;best=x}}
+ if(byCode&&(sim(byCode.desc,it.desc)>=0.25||!it.desc||!byCode.desc||bs<0.5))return byCode;
+ return bs>=0.5?best:byCode;
+}
+
+/* ---------- the engine ---------- */
+function analyze(){
+ const st=S.settings,tol=num(st.tol)??1,I=[],rows=[];
+ const rates=S.rates,prevItems=S.prev.items,cur=S.cur.items,hasPrev=prevItems.length>0,hasRates=rates.length>0;
+ const seen=new Map(),usedPrev=new Set();
+ cur.forEach((it,idx)=>{
+  const ov=S.match?.[idx];
+  const a=ov===-1?null:(ov!=null&&rates[ov])?rates[ov]:(hasRates?matchItem(it,rates):null),p=hasPrev?matchItem(it,prevItems):null;
+  if(p)usedPrev.add(p);
+  const key=a?'a'+rates.indexOf(a):'c'+nc(it.code)+'|'+[...toks(it.desc)].sort().join(' ');
+  const row={src:idx,code:it.code||a?.code||'',desc:it.desc||a?.desc||'',unit:it.unit||a?.unit||'',flags:{},notes:[],agreedQty:a?num(a.qty):null,agreedRate:a?num(a.rate):null,matched:!!a};
+  const add=(sev,cat,field,title,detail,impact)=>{I.push({sev,cat,field,title,detail,impact:r2(impact||0),code:row.code,desc:row.desc,row:idx});const o=row.flags[field];row.flags[field]=o==='high'||(o==='med'&&sev==='low')?o:sev;row.notes.push(title)};
+  let bRate=num(it.rate),bThis=num(it.thisQty),bPrev=num(it.prevQty),bCum=num(it.cumQty);const bAmt=num(it.amount);
+  const billedAmt=bAmt??r2((bThis??((bCum??0)-(bPrev??0)))*(bRate??0));
+  row.billed={rate:bRate,prevQty:bPrev,thisQty:bThis,cumQty:bCum,amount:billedAmt};
+  // arithmetic on the bill as printed (before any conversion)
+  if(bAmt!=null&&bRate!=null){
+   const q=bThis??(bCum!=null&&bPrev!=null?bCum-bPrev:null);
+   if(q!=null){const exp=r2(q*bRate);if(Math.abs(exp-bAmt)>tol){
+    if(bCum!=null&&Math.abs(r2(bCum*bRate)-bAmt)<=tol)add('med','Arithmetic','amount','Amount is cumulative, not this bill',`Amount equals up-to-date quantity × rate. Only this bill's quantity is payable.`,bAmt-exp);
+    else add('high','Arithmetic','amount','Amount is not quantity × rate',`${qf(q)} × ${rf(bRate)} = ${rf(exp)}, but the bill shows ${rf(bAmt)}.${slipHint(exp,bAmt)}`,bAmt-exp)}}
+  }
+  // unit check and automatic conversion to the agreement unit
+  if(a&&a.unit&&it.unit&&normUnit(a.unit)!==normUnit(it.unit)){
+   const f=convFactor(it.unit,a.unit);
+   if(f){const cv=v=>v==null?null:r3(v*f);bThis=cv(bThis);bPrev=cv(bPrev);bCum=cv(bCum);if(bRate!=null)bRate=bRate/f;add('low','Unit','unit','Converted to the agreement unit',`Billed in "${it.unit}", agreement is in "${a.unit}". Quantities × ${+f.toFixed(4)} and rate ÷ ${+f.toFixed(4)} so everything compares like for like.`,0)}
+   else add('med','Unit','unit','Unit differs from agreement',`Billed in "${it.unit}", agreement says "${a.unit}", and there is no standard conversion. Check it by hand.`,0);
+   row.unit=a.unit;row.converted=!!f;
+  }
+  // item number points to a different description
+  if(a&&it.code&&it.desc&&a.desc&&nc(a.code)===nc(it.code)&&sim(a.desc,it.desc)<0.2)add('med','Matching','desc','Item number and description do not agree',`Item ${it.code} in the agreement is "${String(a.desc).slice(0,70)}". Check the right BOQ item was billed, or fix the match in Bill data.`,0);
+  // duplicates
+  if(seen.has(key)){row.dup=true;add('high','Duplicate','desc','Item billed twice',`Same item as row ${seen.get(key)+1}. The repeat is left out of the corrected bill.`,billedAmt)}
+  else seen.set(key,idx);
+  // rate
+  let rateOk=bRate;
+  if(a&&row.agreedRate!=null){
+   if(bRate==null){rateOk=row.agreedRate;add('med','Rate','rate','Rate missing in bill',`Agreement rate ${rf(row.agreedRate)} used.`,0)}
+   else if(bRate-row.agreedRate>0.005){rateOk=row.agreedRate}
+   else if(row.agreedRate-bRate>0.005){rateOk=st.rateRule==='agreement'?row.agreedRate:bRate}
+  }
+  // rate history against last bill
+  const pRate=p?num(p.rate):null;
+  if(!a&&pRate!=null&&bRate!=null&&bRate-pRate>0.005){rateOk=pRate;add('high','Rate','rate','Rate higher than last bill',`Last bill paid ${rf(pRate)} for this item; this bill claims ${rf(bRate)}. Last bill's rate used.`,0);row.rateFromPrev=true}
+  if(a&&pRate!=null&&row.agreedRate!=null&&Math.abs(pRate-row.agreedRate)>0.005)add('med','Rate','rate','Last bill was paid at a different rate',`Last bill used ${rf(pRate)}; the agreement rate is ${rf(row.agreedRate)}. Quantity already paid (${qf(num(p.cumQty)??0)}) may need a ${pRate>row.agreedRate?'recovery':'supplementary payment'}.`,pRate>row.agreedRate?(pRate-row.agreedRate)*(num(p.cumQty)??0):0);
+  if(rateOk==null)add('high','Rate','rate','No rate available','No rate in the bill and no matching agreement item. Enter a rate in Bill data.',0);
+  if(hasRates&&!a&&p){row.prevApproved=true;add('med','Not in agreement','desc','Extra item, paid in last bill',`Not in the agreement, but last bill paid it at ${rf(pRate)}. Treated as an approved extra item — confirm the approval order.`,0)}
+  else if(hasRates&&!a){row.extra=true;add('high','Not in agreement','desc','Item not in the tender or agreement',st.extra==='hold'?'No agreed rate. Held out of payment until an extra-item rate is approved.':'No agreed rate. Paid as billed; get the extra-item rate approved.',st.extra==='hold'?billedAmt:0)}
+  // previous qty carry-forward
+  let prevOk;
+  if(hasPrev){prevOk=p?(num(p.cumQty)??((num(p.prevQty)||0)+(num(p.thisQty)||0))):0}
+  else prevOk=bPrev??0;
+  if(hasPrev&&bPrev!=null&&Math.abs(bPrev-prevOk)>1e-6){
+   add('high','Carry-forward','prevQty',p?'Previous quantity does not match last bill':'Previous quantity claimed, item not in last bill',`Last bill's up-to-date quantity is ${qf(prevOk)}; this bill shows ${qf(bPrev)}.`,0);
+  }
+  // cumulative arithmetic
+  if(bCum!=null&&bThis!=null&&bPrev!=null&&Math.abs(bPrev+bThis-bCum)>1e-6)add('med','Quantity','cumQty','Up-to-date quantity does not add up',`${qf(bPrev)} + ${qf(bThis)} = ${qf(r3(bPrev+bThis))}, but the bill shows ${qf(bCum)}.`,0);
+  let cumOk,thisOk;
+  if(st.qtyTrust==='cum'&&bCum!=null){cumOk=bCum;thisOk=r3(cumOk-prevOk)}
+  else{thisOk=bThis??(bCum!=null?r3(bCum-(bPrev??prevOk)):0);cumOk=r3(prevOk+thisOk)}
+  if(bThis!=null&&Math.abs(thisOk-bThis)>1e-6&&!row.flags.thisQty)add('high','Quantity','thisQty','Quantity this bill overstated'.replace('overstated',thisOk<bThis?'overstated':'understated'),`Correct quantity this bill is ${qf(thisOk)} (up-to-date ${qf(cumOk)} − previous ${qf(prevOk)}).`,(bThis-thisOk)*(rateOk||0));
+  if(thisOk<0)add('high','Quantity','thisQty','Up-to-date quantity is below last bill',`Measured up-to-date ${qf(cumOk)} is less than ${qf(prevOk)} already paid. The difference is recovered.`,0);
+  // measurement book
+  if(S.mb.length&&!row.dup){
+   const mb=matchItem(it,S.mb);let mq=mb?num(mb.qty):null;
+   if(mb&&mq!=null&&mb.unit&&row.unit&&normUnit(mb.unit)!==normUnit(row.unit)){const f=convFactor(mb.unit,row.unit);mq=f?r3(mq*f):null}
+   row.mbQty=mq;
+   if(mq!=null){
+    if(cumOk>mq+1e-6){add('high','Measurement','cumQty','Billed beyond measured quantity',`Measurement book records ${qf(mq)} up to date; the bill claims ${qf(cumOk)}. Corrected to the measured quantity.`,(cumOk-mq)*(rateOk||0));cumOk=mq;thisOk=r3(cumOk-prevOk)}
+    else if(mq>cumOk+1e-6)add('low','Measurement','cumQty','Measured more than billed',`MB records ${qf(mq)}; the bill claims ${qf(cumOk)}. The balance ${qf(r3(mq-cumOk))} can be claimed in the next bill.`,0);
+   }else add('med','Measurement','cumQty','No measurement recorded','This item was not found in the measurement book. Payment needs a recorded measurement.',0);
+  }
+  // deviation limit
+  const dev=st.dev===''||st.dev==null?null:num(st.dev);
+  if(a&&row.agreedQty>0&&dev!=null){
+   const lim=r3(row.agreedQty*(1+dev/100));
+   if(cumOk>lim+1e-9){
+    const ex=r3(cumOk-lim);
+    if(st.cap==='cap'){add('high','Excess quantity','cumQty','Quantity beyond allowed deviation',`Agreement ${qf(row.agreedQty)} + ${dev}% = ${qf(lim)}. Up-to-date ${qf(cumOk)} exceeds it by ${qf(ex)}; excess held until a deviation order is approved.`,ex*(rateOk||0));cumOk=lim;thisOk=r3(cumOk-prevOk)}
+    else add('med','Excess quantity','cumQty','Quantity beyond allowed deviation',`Agreement ${qf(row.agreedQty)} + ${dev}% = ${qf(lim)}; up-to-date is ${qf(cumOk)}. Needs a deviation order.`,0);
+   }else if(cumOk>row.agreedQty+1e-9)add('low','Quantity','cumQty','Above agreement quantity, within deviation',`Up-to-date ${qf(cumOk)} against agreement ${qf(row.agreedQty)}.`,0);
+  }
+  if(a&&row.agreedQty>0&&prevOk>0&&thisOk>0.6*row.agreedQty)add('low','Forensic','thisQty','Large share of the agreed quantity in one bill',`${qf(thisOk)} this bill is ${Math.round(thisOk/row.agreedQty*100)}% of the agreed ${qf(row.agreedQty)}. Check the measurements behind it.`,0);
+  // rate issue with impact on corrected quantity
+  if(a&&bRate!=null&&row.agreedRate!=null){
+   if(bRate-row.agreedRate>0.005)add('high','Rate','rate','Rate higher than agreement',`Billed ${rf(bRate)} against agreed ${rf(row.agreedRate)} per ${a.unit||'unit'}.`,(bRate-row.agreedRate)*thisOk);
+   else if(row.agreedRate-bRate>0.005)add('low','Rate','rate','Rate lower than agreement',st.rateRule==='agreement'?`Billed ${rf(bRate)}; agreement allows ${rf(row.agreedRate)}. Corrected to the agreement rate.`:`Billed ${rf(bRate)}; agreement allows ${rf(row.agreedRate)}. Billed rate kept.`,-(rateOk-bRate)*thisOk);
+  }
+  if(row.rateFromPrev&&bRate!=null)I.forEach(x=>{if(x.row===idx&&x.title==='Rate higher than last bill')x.impact=r2((bRate-rateOk)*thisOk)});
+  if(bThis!=null&&bThis<0&&!row.flags.thisQty)add('med','Quantity','thisQty','Negative quantity',`Check whether this is an intended recovery.`,0);
+  row.rate=rateOk;row.prevQty=r3(prevOk);row.thisQty=r3(thisOk);row.cumQty=r3(cumOk);
+  row.amount=ra(thisOk*(rateOk||0));row.prevAmt=ra(prevOk*(rateOk||0));row.cumAmt=ra(cumOk*(rateOk||0));
+  row.held=row.extra&&st.extra==='hold';row.excluded=row.dup||row.held;
+  rows.push(row);
+ });
+ // forensic: near-identical items under different numbers (possible split or repeated billing)
+ for(let i=0;i<cur.length&&i<500;i++)for(let j=i+1;j<cur.length&&j<500;j++){const x=cur[i],y=cur[j];if(!x.desc||!y.desc||nc(x.code)===nc(y.code)||rows[i]?.dup||rows[j]?.dup)continue;
+  if(normUnit(x.unit)===normUnit(y.unit)&&sim(x.desc,y.desc)>=0.85){I.push({sev:'med',cat:'Forensic',field:'desc',title:'Possible split or repeated item',detail:`Rows ${i+1} (${x.code||'no number'}) and ${j+1} (${y.code||'no number'}) describe nearly the same work in the same unit. Make sure it is not billed twice.`,impact:0,code:y.code,desc:y.desc,row:j});if(rows[j])rows[j].flags.desc=rows[j].flags.desc||'med'}}
+ // previous items dropped
+ if(cur.length)prevItems.forEach(p=>{if(usedPrev.has(p))return;const cum=num(p.cumQty)??((num(p.prevQty)||0)+(num(p.thisQty)||0));if(!cum)return;const a=hasRates?matchItem(p,rates):null;const rate=num(p.rate)??(a?num(a.rate):0);
+  rows.push({src:-1,code:p.code,desc:p.desc,unit:p.unit,rate,prevQty:cum,thisQty:0,cumQty:cum,amount:0,prevAmt:r2(cum*rate),cumAmt:r2(cum*rate),carried:true,flags:{desc:'low'},notes:['Carried forward from last bill'],billed:{},agreedQty:a?num(a.qty):null,agreedRate:a?num(a.rate):null});
+  I.push({sev:'low',cat:'Carry-forward',field:'desc',title:'Item from last bill missing',detail:`"${p.desc}" had ${qf(cum)} up to last bill. Added back with nil quantity so the up-to-date totals stay right.`,impact:0,code:p.code,desc:p.desc,row:-1});
+ });
+ // totals
+ const inc=rows.filter(r=>!r.excluded);
+ const gross=r2(sum(inc,'amount')),cumGross=r2(sum(inc,'cumAmt')),prevGross=r2(sum(inc,'prevAmt'));
+ const held=r2(rows.filter(r=>r.held&&!r.dup).reduce((t,r)=>t+(r.billed.amount||0),0));
+ const tot=computeTotals(gross);
+ // billed totals
+ const bs=S.cur.summary||{},billedItems=r2(cur.reduce((t,it,i)=>t+(rows[i]?.billed.amount||0),0));
+ const bGross=bs.gross??billedItems;
+ if(bs.gross!=null&&Math.abs(bs.gross-billedItems)>tol)I.push({sev:'high',cat:'Totals',field:'total',title:'Bill total does not add up',detail:`Line amounts add to ${money(billedItems)}; the bill states ${money(bs.gross)}.${slipHint(billedItems,bs.gross)}`,impact:r2(bs.gross-billedItems),code:'',desc:'Summary',row:-2});
+ // amount paid up to last bill
+ if(hasPrev&&bs.prevGross!=null){const ref=r2(prevItems.reduce((t,p)=>t+(num(p.cumQty)??((num(p.prevQty)||0)+(num(p.thisQty)||0)))*(num(p.rate)||0),0));if(Math.abs(ref-bs.prevGross)>tol)I.push({sev:'high',cat:'Totals',field:'total',title:'Amount "up to previous bill" differs from last bill',detail:`Last bill's up-to-date value is ${money(ref)}; this bill carries ${money(bs.prevGross)}.`,impact:r2(ref-bs.prevGross),code:'',desc:'Summary',row:-2})}
+ const pct=k=>num(st[k])||0;
+ const base=g=>st.gstBase==='withgst'?g*(1+pct('gst')/100):g;
+ [['gst','GST',g=>g*pct('gst')/100],['tds','Income tax (TDS)',g=>base(g)*pct('tds')/100],['tdsg','GST TDS',g=>g*pct('tdsg')/100],['sd','Security deposit',g=>g*pct('sd')/100],['ret','Retention',g=>g*pct('ret')/100],['cess','Labour cess',g=>g*pct('cess')/100]].forEach(([k,lab,f])=>{
+  if(bs[k]==null)return;const exp=r2(f(bGross));if(Math.abs(exp-bs[k])>tol){const sign=k==='gst'?1:-1;I.push({sev:'med',cat:'Tax & deductions',field:'total',title:`${lab} worked out wrongly`,detail:`At ${pct(k)}% on ${money(bGross)} it should be ${money(exp)}; the bill shows ${money(bs[k])}.`,impact:r2(sign*(bs[k]-exp)),code:'',desc:'Summary',row:-2})}
+ });
+ ['tds','sd','cess','tdsg','ret'].forEach(k=>{if(pct(k)>0&&bs.lines?.length&&bs[k]==null&&bs.net!=null)I.push({sev:'med',cat:'Tax & deductions',field:'total',title:`${({tds:'Income tax (TDS)',sd:'Security deposit',cess:'Labour cess',tdsg:'GST TDS',ret:'Retention'})[k]} not deducted`,detail:`The rules say ${pct(k)}% but the bill shows no such deduction.`,impact:r2(bGross*pct(k)/100*(k==='tds'&&st.gstBase==='withgst'?1+pct('gst')/100:1)),code:'',desc:'Summary',row:-2})});
+ let bNet=bs.net;
+ if(bs.net!=null){const ded=['tds','tdsg','sd','ret','cess'].reduce((t,k)=>t+(bs[k]||0),0)+(bs.other||0);const exp=r2(bGross+(bs.gst||0)-ded);if((bs.lines||[]).some(l=>['gst','tds','sd','cess','tdsg','ret','other'].includes(l.key))&&Math.abs(exp-bs.net)>tol&&!bs.prevGross)I.push({sev:'high',cat:'Totals',field:'total',title:'Net payable arithmetic is wrong',detail:`Gross ${money(bGross)} + GST − deductions = ${money(exp)}; the bill shows ${money(bs.net)}.`,impact:r2(bs.net-exp),code:'',desc:'Summary',row:-2})}
+ else{bNet=computeTotals(bGross).net}
+ // bill number sequence
+ const pn=String(S.prev.meta?.billNo||'').match(/(\d+)(?!.*\d)/),cn=String(S.cur.meta?.billNo||'').match(/(\d+)(?!.*\d)/);
+ if(pn&&cn&&+cn[1]!==+pn[1]+1)I.push({sev:'low',cat:'Bill details',field:'meta',title:'Bill number out of sequence',detail:`Previous bill ${S.prev.meta.billNo}, current bill ${S.cur.meta.billNo}.`,impact:0,code:'',desc:'Bill details',row:-2});
+ if(hasPrev&&S.prev.meta?.agreementNo&&S.cur.meta?.agreementNo&&nc(S.prev.meta.agreementNo)!==nc(S.cur.meta.agreementNo))I.push({sev:'med',cat:'Bill details',field:'meta',title:'Agreement number differs from last bill',detail:`${S.prev.meta.agreementNo} vs ${S.cur.meta.agreementNo}.`,impact:0,code:'',desc:'Bill details',row:-2});
+ for(const x of S.aiIssues)I.push({...x,ai:true});
+ const order={high:0,med:1,low:2};I.sort((a,b)=>order[a.sev]-order[b.sev]||Math.abs(b.impact)-Math.abs(a.impact));
+ return {rows,issues:I,gross,cumGross,prevGross,held,tot,billedGross:bGross,billedNet:bNet,hasData:cur.length>0};
+}
+function computeTotals(gross){
+ const st=S.settings,p=k=>num(st[k])||0;
+ const half=st.gstType==='cgst'?ra(gross*p('gst')/200):null;
+ const gst=half!=null?r2(half*2):ra(gross*p('gst')/100);
+ const tdsBase=st.gstBase==='withgst'?gross+gst:gross;
+ const d={tds:ra(tdsBase*p('tds')/100),tdsg:ra(gross*p('tdsg')/100),sd:ra(gross*p('sd')/100),ret:ra(gross*p('ret')/100),cess:ra(gross*p('cess')/100)};
+ const other=r2((st.recov||[]).reduce((t,r)=>t+(num(r.amount)||0),0));
+ const ded=r2(Object.values(d).reduce((a,b)=>a+b,0)+other);
+ return {gross,gst,cgst:half,sgst:half,withGst:r2(gross+gst),...d,other,ded,net:r2(gross+gst-ded)};
+}
+
+/* ---------- rendering: shell ---------- */
+const VIEWS=['documents','data','checks','corrected','ask','settings','security'];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'documents';if(v==='security')renderSecurity();$$('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('nav.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+addEventListener('hashchange',route);
+let rt;
+function recompute(){clearTimeout(rt);rt=setTimeout(()=>{A=analyze();if(!document.activeElement?.closest?.('#drops'))renderDocs();renderVerdict();renderChecks();renderSheet();renderClauses();save()},60)}
+function renderVerdict(){
+ const a=A;if(!a||!a.hasData){$('#vBilled').textContent='—';$('#vCorrect').textContent='—';$('#vDiff').textContent='—';$('#vIssues').textContent=a?a.issues.length:0;$('#vSplit').textContent='Add the current bill to begin';$('#issueCount').hidden=true;$('#vBar').innerHTML='';set3d({high:0,med:0,done:false});return}
+ const diff=r2(a.billedNet-a.tot.net);
+ $('#vBilled').textContent=money(a.billedNet);$('#vCorrect').textContent=money(a.tot.net);
+ $('#vDiff').textContent=(diff>0?'Over-billed ':diff<0?'Under-billed ':'')+money(Math.abs(diff));
+ $('#vDiffBox').classList.toggle('over',diff>0.5);$('#vDiffBox').classList.toggle('under',diff<-0.5);
+ const mx=Math.max(a.billedNet,a.tot.net,1);
+ $('#vBar').innerHTML=`<i style="width:${Math.max(0,Math.min(100,a.tot.net/mx*100))}%;background:var(--teal)"></i><i style="width:${Math.max(0,Math.min(100,(a.billedNet-a.tot.net)/mx*100))}%;background:var(--red)"></i>`;
+ const h=a.issues.filter(i=>i.sev==='high').length,m=a.issues.filter(i=>i.sev==='med').length,l=a.issues.length-h-m;
+ $('#vIssues').textContent=a.issues.length;$('#vSplit').textContent=`${h} serious · ${m} to check · ${l} notes`;
+ const c=$('#issueCount');c.hidden=!h;c.textContent=h;
+ set3d({high:h,med:m,done:true});
+}
+function set3d(s){
+ window.cyrnnLast=s;window.cyrnn3d?.(s);
+ const b=$('#status3d');b.classList.toggle('bad',s.done&&s.high>0);b.classList.toggle('good',s.done&&!s.high);
+ $('#status3dT').textContent=!s.done?'Scanner ready — add documents':s.high?`Scan complete — ${s.high} serious issue${s.high>1?'s':''} flagged`:s.med?`Scan complete — ${s.med} item${s.med>1?'s':''} to check`:'Scan complete — bill is clean';
+}
+function renderSteps(){
+ const has=r=>S.docs.some(d=>d.role===r)||(r==='agreement'?S.rates.length:S[r]?.items?.length);
+ const st=[['Agreement',has('agreement')],['Previous bill',has('prev')],['Current bill',has('cur')],['Checked',A&&A.hasData]];
+ $('#steps').innerHTML=st.map(([n,d])=>`<span class="${d?'done':''}">${d?'✓ ':''}${n}</span>`).join('');
+}
+
+/* ---------- documents view ---------- */
+function renderDocs(){
+ $('#drops').innerHTML=Object.entries(ROLES).map(([k,r])=>{
+  const ds=S.docs.filter(d=>d.role===k);
+  return `<div class="drop" data-role="${k}">
+   <div><h3><span class="role-dot" style="background:${r.color}"></span>${r.name}</h3><p class="hint">${r.hint}</p></div>
+   <ul class="files">${ds.map(docItem).join('')}</ul>
+   <label class="btn" for="in-${k}" style="margin:0;justify-content:center">Add files</label>
+   <input type="file" id="in-${k}" data-role="${k}" multiple hidden accept=".pdf,.xlsx,.xls,.xlsm,.csv,.ods,.docx,.txt,.tsv,image/*">
+  </div>`}).join('');
+ renderSteps();
+}
+function docItem(d){
+ const st={reading:'<span class="chip"><span class="spin"></span> reading</span>',read:`<span class="chip ok">read${d.found?' · '+d.found+' items':''}</span>`,scan:'<span class="chip warn">scan · needs AI reading</span>',ai:`<span class="chip ai">read by AI${d.found?' · '+d.found+' items':''}</span>`,error:'<span class="chip err">could not read</span>'}[d.status]||'';
+ const canAI=AI&&(d.kind!=='image'||AIimg)&&(d.text||d.kind==='image'||d.kind==='pdf');
+ const cf=docConf(d);
+ const canVerify=AI&&d.text&&cf!=null;
+ return `<li><div class="nm">${esc(d.name)}</div><div class="row small" style="gap:6px;margin-top:4px">${st}${d.pages?`<span class="chip">${d.pages} pages</span>`:''}${cf!=null?`<span class="chip ${cf>=90?'ok':cf>=60?'warn':'err'}" title="Share of rows whose numbers agree with each other (quantity × rate = amount, previous + this = up to date, lines add to the total). Low means a misread or a real error in the bill — check Bill data.">consistency ${cf}%</span>`:''}${d.verified!=null?`<span class="chip ai">AI verified · ${d.verified} fix${d.verified===1?'':'es'}</span>`:''}${d.err?`<span class="small muted">${esc(d.err)}</span>`:''}</div>
+ <div class="row" style="gap:6px;margin-top:6px"><button class="sm" data-act="view" data-id="${d.id}">View</button>${canAI?`<button class="sm" data-act="ai" data-id="${d.id}">${d.scanned?'Read with AI':'AI extract'}</button>`:''}${canVerify?`<button class="sm" data-act="verify" data-id="${d.id}">AI double-check</button>`:''}<select class="sm" data-act="role" data-id="${d.id}" aria-label="Document type" style="width:auto;min-height:34px;padding:4px 8px;font-size:14px">${Object.entries(ROLES).map(([k,r])=>`<option value="${k}"${k===d.role?' selected':''}>${r.short}</option>`).join('')}</select><button class="sm ghost" data-act="del" data-id="${d.id}" aria-label="Remove ${esc(d.name)}">Remove</button></div></li>`;
+}
+$('#drops').addEventListener('change',e=>{const t=e.target;if(t.type==='file'&&t.files.length){addFiles([...t.files],t.dataset.role);t.value=''}else if(t.dataset.act==='role'){const d=S.docs.find(x=>x.id===t.dataset.id);log('Document type changed',`${d.name}: ${ROLES[d.role].short} → ${ROLES[t.value].short}`);removeDocData(d);d.role=t.value;if(!d.scanned||d.text)autoParse(d);renderDocs();renderData();recompute()}});
+$('#drops').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=S.docs.find(x=>x.id===b.dataset.id);if(!d)return;
+ if(b.dataset.act==='view')viewDoc(d);
+ if(b.dataset.act==='del'){log('File removed',d.name);removeDocData(d);S.docs=S.docs.filter(x=>x!==d);delete FILES[d.id];scanClauses();renderDocs();renderData();recompute()}
+ if(b.dataset.act==='ai')aiRead(d);
+ if(b.dataset.act==='verify')aiVerify(d,true);
+});
+const docList=d=>d.role==='agreement'?S.rates:d.role==='mb'?S.mb:['prev','cur'].includes(d.role)?S[d.role].items:null;
+function docConf(d){
+ const list=docList(d);if(!list)return null;const its=list.filter(i=>i._doc===d.id);if(!its.length)return null;
+ const tol=Math.max(1,num(S.settings.tol)||1);let ok=0,n=0;
+ if(d.role==='agreement'||d.role==='mb'){for(const i of its){n++;if(i.desc&&num(i.qty)!=null&&(d.role==='mb'||num(i.rate)!=null))ok++}}
+ else{
+  for(const i of its){n++;const q=num(i.thisQty),r=num(i.rate),a=num(i.amount),p=num(i.prevQty),c=num(i.cumQty);let g=!!i.desc&&r!=null&&(q!=null||c!=null);if(g&&q!=null&&a!=null)g=Math.abs(q*r-a)<=tol;if(g&&p!=null&&q!=null&&c!=null)g=Math.abs(p+q-c)<1e-6;if(g)ok++}
+  const s=S[d.role].summary;if(s?.gross!=null){n++;const tot=its.reduce((t,i)=>t+(num(i.amount)??0),0);if(Math.abs(tot-s.gross)<=tol)ok++}
+ }
+ return Math.round(ok/n*100);
+}
+function removeDocData(d){S.rates=S.rates.filter(i=>i._doc!==d.id);S.mb=S.mb.filter(i=>i._doc!==d.id);for(const k of['prev','cur']){const n=S[k].items.length;S[k].items=S[k].items.filter(i=>i._doc!==d.id);if(n&&!S[k].items.length)S[k]=blankBill()}}
+$('#drops').addEventListener('dragover',e=>{const z=e.target.closest('.drop');if(z){e.preventDefault();z.classList.add('over')}});
+$('#drops').addEventListener('dragleave',e=>{const z=e.target.closest('.drop');if(z)z.classList.remove('over')});
+$('#drops').addEventListener('drop',e=>{const z=e.target.closest('.drop');if(!z)return;e.preventDefault();z.classList.remove('over');if(e.dataTransfer.files.length)addFiles([...e.dataTransfer.files],z.dataset.role)});
+
+let openDoc=null;
+async function viewDoc(d){
+ openDoc=d;$('#vwName').textContent=d.name;$('#vwBig').innerHTML='';
+ const th=$('#vwThumbs');th.innerHTML='';
+ const F=FILES[d.id];
+ if(F?.pdf){for(let p=1;p<=Math.min(F.pdf.numPages,20);p++){const pg=await F.pdf.getPage(p);const vp=pg.getViewport({scale:.45});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.title='Page '+p;c.dataset.p=p;th.appendChild(c);pg.render({canvasContext:c.getContext('2d'),viewport:vp})}}
+ else if(d.kind==='image'&&F?.file){const img=document.createElement('img');img.src=URL.createObjectURL(F.file);img.alt=d.name;th.appendChild(img)}
+ else if(!F&&(d.kind==='pdf'||d.kind==='image'))th.innerHTML='<p class="small muted">Page images are not kept between visits; the read text is below. Add the file again to see its pages.</p>';
+ showText();
+ document.getElementById('vwText').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+$('#vwThumbs').addEventListener('click',async e=>{
+ const big=$('#vwBig');
+ if(e.target.tagName==='IMG'){big.innerHTML='';const i=e.target.cloneNode();i.className='bigpage';big.appendChild(i);return}
+ if(e.target.tagName!=='CANVAS'||!openDoc)return;
+ const pg=await FILES[openDoc.id].pdf.getPage(+e.target.dataset.p);const w=Math.min(big.clientWidth||700,1100);const vp0=pg.getViewport({scale:1});const vp=pg.getViewport({scale:w/vp0.width*1.5});
+ const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.className='bigpage';big.innerHTML='';big.appendChild(c);pg.render({canvasContext:c.getContext('2d'),viewport:vp});
+});
+function showText(){
+ const d=openDoc;if(!d)return;
+ const q=$('#vwSearch').value.trim();let t=d.text||(d.scanned?'This is a scanned page. Use "Read with AI" to turn it into text.':'No text found.');
+ if(t.length>300000)t=t.slice(0,300000)+'\n… (shortened for display)';
+ let h=esc(t),hits=0;
+ if(q){const re=new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');h=h.replace(re,m=>{hits++;return '<mark>'+m+'</mark>'})}
+ $('#vwText').innerHTML=h;$('#vwHits').textContent=q?hits+' found':'';
+ const m=$('#vwText mark');if(m)m.scrollIntoView({block:'center',behavior:'smooth'});
+}
+$('#vwSearch').addEventListener('input',showText);
+
+function renderClauses(){
+ const el=$('#clauses');
+ if(!S.clauses.length){el.innerHTML='<p class="muted">No agreement text read yet. Add the tender or agreement and its conditions will appear here.</p>';return}
+ const st=S.settings;
+ el.innerHTML=S.clauses.map((c,i)=>`<div class="clause"><div class="row between"><b>${esc(c.label)}${c.src==='ai'?' <span class="chip ai">AI</span>':''}</b>${c.pct!=null&&c.k in st?`<span class="row small" style="gap:6px">${esc(c.pct)}% found ${num(st[c.k])===c.pct?'<span class="chip ok">in use</span>':`<button class="sm" data-apply="${i}">Use ${esc(c.pct)}%</button>`}</span>`:''}</div>${(c.snips||[]).map(s=>`<q>${esc(s.t.slice(0,320))}</q><span class="small muted">${esc(s.doc||'')}</span>`).join('')}</div>`).join('');
+}
+$('#clauses').addEventListener('click',e=>{const b=e.target.closest('[data-apply]');if(!b)return;const c=S.clauses[+b.dataset.apply];S.settings[c.k]=c.pct;if(S.settings.sector!=='custom')S.settings.sector='custom';renderSettings();recompute();toast(c.label+' set to '+c.pct+'%')});
+
+/* ---------- data view ---------- */
+const COLS={rates:[['code','Item'],['desc','Description'],['unit','Unit'],['qty','Agreed qty','n'],['rate','Agreed rate','n']],mb:[['code','Item'],['desc','Description'],['unit','Unit'],['qty','Measured qty up to date','n']],bill:[['code','Item'],['desc','Description'],['unit','Unit'],['prevQty','Qty up to previous','n'],['thisQty','Qty this bill','n'],['cumQty','Qty up to date','n'],['rate','Rate','n'],['amount','Amount this bill','n']]};
+const SUMF=[['gross','Gross value'],['gst','GST'],['tds','Income tax'],['tdsg','GST TDS'],['sd','Security deposit'],['ret','Retention'],['cess','Labour cess'],['other','Other recoveries'],['net','Net payable']];
+const META=[['billNo','Bill no.'],['period','Period'],['date','Date'],['agreementNo','Agreement no.'],['work','Name of work'],['contractor','Contractor / vendor']];
+function renderData(){
+ const block=(key,title,list,cols,bill)=>`<div class="card" style="margin-bottom:16px">
+  <div class="row between"><h3>${title} <span class="chip">${list.length} items</span></h3><div class="row"><button class="sm" data-add="${key}">Add row</button><button class="sm" data-paste="${key}">Paste from Excel</button><button class="sm ghost" data-clear="${key}">Clear</button></div></div>
+  ${bill?`<div class="kv" style="margin-top:12px">${META.map(([f,l])=>`<div class="field"><label for="m-${key}-${f}">${l}</label><input id="m-${key}-${f}" data-meta="${key}" data-f="${f}" value="${esc(bill.meta[f]??'')}"></div>`).join('')}</div>`:''}
+  <div class="paste" id="paste-${key}" hidden><textarea id="pt-${key}" placeholder="Copy the rows (with the heading row) from Excel or a PDF table and paste here"></textarea><div class="row" style="margin-top:6px"><button class="sm pri" data-pastego="${key}">Read pasted rows</button></div></div>
+  <div class="tbl" style="margin-top:10px"><table class="ed"><thead><tr><th>#</th>${cols.map(c=>`<th class="${c[2]||''}">${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>
+  ${list.map((it,i)=>`<tr><td class="muted small">${i+1}</td>${cols.map(([f,,n])=>`<td class="${n||''}${it._fix?.[f]?' fixed':''}"${it._fix?.[f]?` title="${esc(it._fix[f])}"`:''}${f==='desc'?' style="min-width:240px"':''}><input data-t="${key}" data-i="${i}" data-f="${f}" value="${esc(it[f]??'')}" aria-label="${f} row ${i+1}"${n?' inputmode="decimal"':''}></td>`).join('')}<td><button class="sm ghost" data-delrow="${key}" data-i="${i}" aria-label="Delete row ${i+1}">✕</button></td></tr>`).join('')||`<tr><td colspan="${cols.length+2}" class="muted">Nothing yet. Add a document, paste rows or add them by hand.</td></tr>`}
+  </tbody></table></div>
+  ${bill?`<h3 style="margin:14px 0 8px;font-size:16px">Totals as stated in this bill</h3><div class="kv">${SUMF.map(([f,l])=>`<div class="field"><label for="s-${key}-${f}">${l}</label><input id="s-${key}-${f}" data-sum="${key}" data-f="${f}" inputmode="decimal" value="${esc(bill.summary?.[f]??'')}"></div>`).join('')}</div>`:''}
+ </div>`;
+ const anyFix=[S.rates,S.mb,S.prev.items,S.cur.items].some(l=>l.some(i=>i._fix));
+ $('#dataTables').innerHTML=(anyFix?'<p class="small" style="margin:0 0 10px"><span class="chip ai">AI verified</span> Cells outlined in cyan were corrected by the AI double-check. Hover one to see what changed.</p>':'')+block('rates','Agreement rates',S.rates,COLS.rates)+block('prev','Previous month bill',S.prev.items,COLS.bill,S.prev)+block('cur','Present month bill',S.cur.items,COLS.bill,S.cur)+matchBlock()+block('mb','Measurement book',S.mb,COLS.mb);
+}
+function matchBlock(){
+ if(!S.cur.items.length||!S.rates.length)return '';
+ const short=r=>esc((r.code?r.code+' · ':'')+String(r.desc||'').slice(0,60));
+ return `<div class="card" style="margin-bottom:16px"><h3>Item matching</h3><p class="small muted" style="margin:6px 0 10px">Which agreement item each bill line is checked against. Change a match if Cyrnn picked the wrong one.</p>
+ <div class="tbl"><table class="match stack"><thead><tr><th>#</th><th>Bill line</th><th>Checked against</th><th class="n">Confidence</th></tr></thead><tbody>
+ ${S.cur.items.map((it,i)=>{const ov=S.match?.[i];const auto=matchItem(it,S.rates);const cur=ov===-1?null:ov!=null&&S.rates[ov]?S.rates[ov]:auto;const conf=cur?Math.round(Math.max(sim(cur.desc,it.desc),nc(cur.code)&&nc(cur.code)===nc(it.code)?.6:0)*100):0;
+  return `<tr><td class="muted small">${i+1}</td><td>${short(it)}</td><td><select data-match="${i}" aria-label="Agreement item for line ${i+1}" style="min-height:36px;font-size:14px"><option value="">Automatic${auto?' — '+short(auto):' — none found'}</option>${S.rates.map((r,j)=>`<option value="${j}"${ov===j?' selected':''}>${short(r)}</option>`).join('')}<option value="-1"${ov===-1?' selected':''}>Not in agreement</option></select></td><td class="n"><span class="conf ${conf>=70?'':'muted'}" style="color:${conf>=70?'#9ff0cf':conf>=45?'var(--md)':'#ffb3aa'}">${cur?Math.min(conf,100)+'%':'—'}</span></td></tr>`}).join('')}
+ </tbody></table></div></div>`;
+}
+$('#dataTables').addEventListener('change',e=>{const t=e.target;if(t.dataset.match==null)return;const i=+t.dataset.match;S.match=S.match||{};log('Match changed',`Bill line ${i+1} → ${t.value===''?'automatic':t.value==='-1'?'not in agreement':'agreement row '+(+t.value+1)}`);if(t.value==='')delete S.match[i];else S.match[i]=+t.value;renderData();recompute()});
+const listOf=k=>k==='rates'?S.rates:k==='mb'?S.mb:S[k].items;
+$('#dataTables').addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.t){const it=listOf(t.dataset.t)[+t.dataset.i];const f=t.dataset.f;const ek='e'+t.dataset.t+t.dataset.i+f,fresh=!deb[ek];const L=logLater(ek,'Value edited',x=>`${t.dataset.t} row ${+t.dataset.i+1} ${f}: ${x.old??'blank'} → ${x.now||'blank'}`);if(fresh)L.old=it[f];L.now=t.value;it[f]=['code','desc','unit'].includes(f)?t.value:(t.value.trim()===''?null:num(t.value)??t.value);recompute()}
+ else if(t.dataset.meta){S[t.dataset.meta].meta[t.dataset.f]=t.value;recompute()}
+ else if(t.dataset.sum){const s=S[t.dataset.sum].summary||(S[t.dataset.sum].summary={lines:[]});s[t.dataset.f]=t.value.trim()===''?null:num(t.value);if(!s.lines.length)s.lines=SUMF.filter(([f])=>s[f]!=null).map(([f,l])=>({label:l,value:s[f],key:f}));recompute()}
+});
+$('#dataTables').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.add){listOf(d.add).push(d.add==='rates'||d.add==='mb'?{code:'',desc:'',unit:'',qty:null,rate:null}:{code:'',desc:'',unit:'',prevQty:null,thisQty:null,cumQty:null,rate:null,amount:null});renderData();recompute()}
+ if(d.delrow){listOf(d.delrow).splice(+d.i,1);if(d.delrow==='cur'||d.delrow==='rates')S.match={};renderData();recompute()}
+ if(d.clear){if(d.clear==='rates'||d.clear==='mb')S[d.clear]=[];else S[d.clear]=blankBill();if(d.clear==='cur'||d.clear==='rates')S.match={};renderData();recompute()}
+ if(d.paste){const p=$('#paste-'+d.paste);p.hidden=!p.hidden;if(!p.hidden)$('#pt-'+d.paste).focus()}
+ if(d.pastego){const k=d.pastego,txt=$('#pt-'+k).value;const rows=txt.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split('\t'));const role=k==='rates'||k==='mb'?'agreement':k;let r=parseTable(rows,role);if(!r||!r.items.length)r=parseText(txt,role);
+  if(!r.items.length){toast('No rows recognised. Include the heading row.');return}
+  if(k==='rates'||k==='mb')S[k]=S[k].concat(r.items);else{S[k].items=S[k].items.concat(r.items);if(r.headers.length&&!S[k].headers.length)S[k].headers=r.headers;if(r.lines.length)applySummary(S[k],r.lines)}
+  toast(r.items.length+' rows added');renderData();recompute()}
+});
+
+/* ---------- checks view ---------- */
+function renderChecks(){
+ const a=A;const cats=['all','high','med','low',...new Set(a.issues.map(i=>i.cat))];
+ const CK=[['Rates vs agreement & last bill','Rate'],['Units & conversion','Unit'],['Item matching','Matching'],['Items outside agreement','Not in agreement'],['Duplicates','Duplicate'],['Carry-forward from last bill','Carry-forward'],['Quantity arithmetic','Quantity'],['Measurement book',S.mb.length?'Measurement':null],['Deviation limit','Excess quantity'],['Line arithmetic & digit slips','Arithmetic'],['Bill totals','Totals'],['Taxes & deductions','Tax & deductions'],['Bill number & agreement','Bill details'],['Forensic patterns','Forensic'],['AI expert panel (5 specialists)',S.aiIssues.length||a.issues.some(i=>i.ai)?'*ai':null]];
+ $('#checkList').innerHTML=a.hasData?CK.map(([n,c])=>{if(c==null)return `<span class="muted" title="Add the documents this check needs">${n} · not run</span>`;const k=c==='*ai'?a.issues.filter(i=>i.ai).length:a.issues.filter(i=>i.cat===c&&i.sev!=='low').length;return `<span class="${k?'bad':'ok'}">${k?k+' × ':'✓ '}${n}</span>`}).join(''):'';
+ const f=S.filter||'all';
+ $('#filters').innerHTML=cats.map(c=>`<button class="sm" data-filter="${esc(c)}" aria-pressed="${c===f}">${c==='all'?'All':c==='high'?'Serious':c==='med'?'To check':c==='low'?'Notes':esc(c)} <span class="muted">${c==='all'?a.issues.length:a.issues.filter(i=>i.sev===c||i.cat===c).length}</span></button>`).join('');
+ const list=a.issues.filter(i=>f==='all'||i.sev===f||i.cat===f);
+ const over=r2(a.issues.filter(i=>i.impact>0).reduce((t,i)=>t+i.impact,0));
+ $('#chkSub').textContent=a.hasData?`${a.issues.length} findings. Money at stake in flagged lines: ${money(over)}.`:'Add the present month bill to run the checks.';
+ $('#issues').innerHTML=list.map(i=>`<div class="issue ${i.sev}"><div class="row between" style="gap:6px"><h4><span class="sev ${i.sev}">${i.sev==='high'?'Serious':i.sev==='med'?'Check':'Note'}</span>${esc(i.title)}${i.ai?` <span class="chip ai">AI panel${i.conf?' · '+i.conf+'% sure':''}</span>`:''}</h4>${i.impact?`<span class="imp">${i.impact>0?'+':''}${money(i.impact)}</span>`:''}</div><p><b style="color:var(--ink)">${esc(i.code?i.code+' · ':'')}${esc(String(i.desc||'').slice(0,90))}</b></p><p>${esc(i.detail)}</p>${i.evidence?`<p style="margin-top:4px"><i>Evidence: ${esc(i.evidence.slice(0,300))}</i></p>`:''}${i.experts?.length?`<p class="small" style="margin-top:4px">Raised by: ${esc(i.experts.join(', '))}</p>`:''}</div>`).join('')||`<div class="card muted">${a.hasData?'No issues in this filter.':'Nothing checked yet.'}</div>`;
+ // highlighted table
+ const cols=COLS.bill;
+ $('#hlTable').innerHTML=a.hasData?`<table class="stack"><thead><tr>${cols.map(c=>`<th class="${c[2]||''}">${c[1]}</th>`).join('')}</tr></thead><tbody>${S.cur.items.map((it,i)=>{const r=a.rows[i]||{flags:{},notes:[]};return `<tr${r.excluded?' class="dim"':''}>${cols.map(([fk,,n])=>{const fl=r.flags[fk]||(fk==='desc'&&r.flags.desc);return `<td class="${n||''} ${fl?'f-'+fl:''}" title="${esc(r.notes.join(' · '))}">${n?esc(fk==='rate'||fk==='amount'?rf(num(it[fk])):qf(num(it[fk]))):esc(it[fk]??'')}</td>`}).join('')}</tr>`}).join('')}</tbody></table>`:'<p class="muted" style="padding:12px">No current bill yet.</p>';
+}
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;S.filter=b.dataset.filter;renderChecks()});
+$('#btnCopyIssues').addEventListener('click',()=>{const t=A.issues.map((i,n)=>`${n+1}. [${i.sev==='high'?'Serious':i.sev==='med'?'Check':'Note'}] ${i.code?i.code+' ':''}${i.desc} — ${i.title}. ${i.detail}${i.impact?' Effect: '+money(i.impact):''}`).join('\n');copy(t,'Issue list copied')});
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch{toast('Copy was blocked here. Select the text and copy it by hand.')}}
+
+/* ---------- corrected bill ---------- */
+const DEFHEAD=['Item No.','Description of item','Unit','Qty up to previous bill','Qty this bill','Qty up to date','Rate','Amount up to previous bill','Amount this bill','Amount up to date','Remarks'];
+function formatCols(){
+ let h=S.prev.headers.length?S.prev.headers:S.cur.headers.length?S.cur.headers:DEFHEAD;
+ let cols=h.map(l=>({label:l,f:fieldOf(l)||(/^(sl|s\.?no|sr)/i.test(l)?'code':null)}));
+ cols.forEach(c=>{if(c.f==='qty')c.f='thisQty'});
+ if(!cols.some(c=>c.f==='desc'))cols.splice(1,0,{label:'Description',f:'desc'});
+ if(!cols.some(c=>c.f==='amount'))cols.push({label:'Amount this bill',f:'amount'});
+ if(!cols.some(c=>c.f==='remarks'))cols.push({label:'Remarks',f:'remarks'});
+ return cols;
+}
+function corrMeta(){
+ const ag=clean(S.agreementMeta),m={...clean({agreementNo:ag.agreementNo,work:ag.work,contractor:ag.contractor}),...clean(S.prev.meta),...clean(S.cur.meta)};
+ if(!S.cur.meta?.billNo&&S.prev.meta?.billNo){m.billNo=String(S.prev.meta.billNo).replace(/(\d+)(?!.*\d)/,d=>+d+1)}
+ return m;
+}
+function summaryLines(){
+ const a=A,t=a.tot,st=S.settings;
+ const gl=st.gstType==='cgst'?[['cgst',`Add CGST @ ${num(st.gst)/2}%`],['sgst',`Add SGST @ ${num(st.gst)/2}%`]]:[['gst',`Add ${st.gstType==='igst'?'IGST':'GST'} @ ${st.gst}%`]];
+ const def=[['gross',`Value of work this bill`],...gl,['withGst','Total including GST'],['tds',`Less income tax (TDS) @ ${st.tds}%`],['tdsg',`Less GST TDS @ ${st.tdsg}%`],['sd',`Less security deposit @ ${st.sd}%`],['ret',`Less retention @ ${st.ret}%`],['cess',`Less labour cess @ ${st.cess}%`],...(st.recov||[]).map((r,i)=>['rec'+i,'Less '+(r.label||'recovery')]),['ded','Total deductions'],['net','Net payable']];
+ const val=k=>k==='cumGross'?a.cumGross:k==='prevGross'?a.prevGross:k==='dedTotal'?t.ded:k.startsWith('rec')?num(st.recov[+k.slice(3)]?.amount)||0:t[k];
+ let out=def.filter(([k])=>!(['tds','tdsg','sd','ret','cess'].includes(k)&&!(num(st[k])>0))).map(([k,l])=>({k,label:l,value:val(k)}));
+ const pl=S.prev.summary?.lines||[];
+ if(pl.length>=2){
+  // follow previous bill's wording and order, add anything it lacked
+  const used=new Set();out=[];
+  const gN=pl.filter(l=>(l.key||sumKey(l.label))==='gst').length||1;
+  for(const l of pl){const key=l.key||sumKey(l.label);if(!key||key==='other')continue;if(key!=='gst'&&used.has(key))continue;used.add(key);
+   const p=key==='gst'?num(st.gst)/gN:num(st[key]);
+   const lab=String(l.label).replace(/(\d+(?:\.\d+)?)\s*%/,m0=>p!=null?+p.toFixed(3)+'%':m0);
+   out.push({k:key,label:lab,value:key==='gst'?r2(t.gst/gN):val(key)})}
+  if(used.has('gst'))['cgst','sgst'].forEach(k=>used.add(k));
+  def.forEach(([k,l])=>{if(['withGst','ded'].includes(k))return;if((k==='cgst'||k==='sgst')&&used.has('gst'))return;if(!used.has(k)&&(k.startsWith('rec')||(['gross','gst','net'].includes(k))||num(st[k])>0)){const ni=out.findIndex(o=>o.k==='net');out.splice(ni<0?out.length:ni,0,{k,label:l,value:val(k)})}});
+ }
+ return out;
+}
+function cellVal(r,f,i){
+ switch(f){case 'code':return r.code||String(i+1);case 'desc':return r.desc;case 'unit':return r.unit;case 'rate':return r.rate;case 'prevQty':return r.prevQty;case 'thisQty':return r.thisQty;case 'cumQty':return r.cumQty;case 'amount':return r.excluded?0:r.amount;case 'prevAmt':return r.prevAmt;case 'cumAmt':return r.excluded?r.prevAmt:r.cumAmt;case 'remarks':return remarkOf(r);default:return ''}
+}
+const remarkOf=r=>r.dup?'Duplicate — not payable':r.held?'Not in agreement — held for rate approval':r.carried?'Carried forward':r.notes.filter(n=>!/within deviation/.test(n)).slice(0,2).join('; ');
+const isNumF=f=>['rate','prevQty','thisQty','cumQty','amount','prevAmt','cumAmt'].includes(f);
+const fmtF=(f,v)=>v==null||v===''?'':['rate','amount','prevAmt','cumAmt'].includes(f)?rf(v):qf(v);
+function renderSheet(){
+ const a=A,el=$('#sheet');
+ if(!a.hasData){el.innerHTML='<p style="color:#555">The corrected bill appears here once the present month bill is added.</p>';return}
+ const cols=formatCols(),m=corrMeta(),showWas=$('#showWas').checked;
+ $('#fmtNote').textContent=S.prev.headers.length?'Laid out in the previous bill\'s columns and summary wording.':S.cur.headers.length?'No previous bill format found, so the current bill\'s columns are used.':'No bill format found, so a standard running bill layout is used.';
+ const was=(r,f)=>{if(!showWas||r.carried)return '';const map={rate:'rate',prevQty:'prevQty',thisQty:'thisQty',cumQty:'cumQty',amount:'amount'};const k=map[f];if(!k)return '';const b=r.billed[k];const v=cellVal(r,f,0);if(b==null||Math.abs((b||0)-(v||0))<0.005)return '';return `<s class="was">${esc(fmtF(f,b))}</s>`};
+ const sl=summaryLines();
+ el.innerHTML=`<h3>${esc(m.billNo?'Bill No. '+m.billNo:'Corrected bill')} — rectified</h3>
+ <div class="metaG">${META.map(([k,l])=>m[k]?`<div><b>${l}:</b> ${esc(m[k])}</div>`:'').join('')}</div>
+ <table><thead><tr>${cols.map(c=>`<th class="${isNumF(c.f)?'n':''}">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>
+ ${a.rows.map((r,i)=>`<tr${r.excluded?' class="dim"':''}>${cols.map(c=>{const fl=r.flags[c.f]||(c.f==='amount'&&Object.values(r.flags).includes('high')?'high':'');const v=cellVal(r,c.f,i);return `<td class="${isNumF(c.f)?'n':''} ${fl&&c.f!=='remarks'?'f-'+fl:''}">${isNumF(c.f)?esc(fmtF(c.f,v)):esc(v)}${was(r,c.f)}</td>`}).join('')}</tr>`).join('')}
+ </tbody></table>
+ <table class="sum">${sl.map(l=>`<tr class="${l.k==='net'?'net':''}"><td>${esc(l.label)}</td><td>${esc(money(l.value))}</td></tr>`).join('')}</table>
+ ${a.held?`<p><b>Held back pending approval:</b> ${esc(money(a.held))} for items not in the agreement.</p>`:''}
+ <h4 style="margin:16px 0 6px;color:#0b1433">Rectification notes</h4>
+ <ol style="margin:0;padding-left:20px">${a.issues.filter(i=>i.sev!=='low').map(i=>`<li>${esc(i.code?i.code+' — ':'')}${esc(i.title)}: ${esc(i.detail)}</li>`).join('')||'<li>No corrections needed.</li>'}</ol>
+ <p style="color:#555;margin-top:14px">Billed net ${esc(money(a.billedNet))} · Corrected net ${esc(money(a.tot.net))} · Difference ${esc(money(r2(a.billedNet-a.tot.net)))}</p>
+ <p id="sealLine" style="color:#0b1433;font:12px ui-monospace,Consolas,monospace;margin-top:6px">Seal: computing…</p>`;
+ sealOf().then(s=>{const e=$('#sealLine');if(e)e.textContent='Seal (SHA-256 of the corrected figures): '+s}).catch(()=>{});
+}
+async function sealOf(){return (await sha256hex(JSON.stringify(billAOA()))).slice(0,24).toUpperCase().match(/.{4}/g).join('-')}
+const sealed=async aoa=>aoaSafe(aoa.concat([[],['Seal (SHA-256 of the corrected figures)',await sealOf()]]));
+$('#showWas').addEventListener('change',renderSheet);
+function billAOA(){
+ const a=A,cols=formatCols(),m=corrMeta(),out=[];
+ out.push([(m.billNo?'Bill No. '+m.billNo:'Corrected bill')+' — rectified by Cyrnn']);
+ META.forEach(([k,l])=>{if(m[k])out.push([l,m[k]])});
+ out.push([]);out.push(cols.map(c=>c.label));
+ a.rows.forEach((r,i)=>out.push(cols.map(c=>{const v=cellVal(r,c.f,i);return isNumF(c.f)?(v==null?'':isNumF(c.f)&&['rate','amount','prevAmt','cumAmt'].includes(c.f)?r2(v):r3(v)):v})));
+ out.push([]);summaryLines().forEach(l=>out.push(Array(Math.max(cols.length-2,0)).fill('').concat([l.label,r2(l.value)])));
+ return out;
+}
+function issueAOA(){return [['#','Severity','Category','Item','Description','Finding','Detail','Effect']].concat(A.issues.map((i,n)=>[n+1,i.sev==='high'?'Serious':i.sev==='med'?'Check':'Note',i.cat,i.code,i.desc,i.title,i.detail,i.impact]))}
+async function saveFile(filename,data){
+ let dl=null;try{dl=await window.claude?.use?.('downloads')}catch{}
+ if(dl){try{await dl.save({filename,data});toast('Saved '+filename)}catch(e){toast(e?.code==='declined'?'Save cancelled':'Could not save here ('+(e?.code||'error')+'). Use Copy table instead.')}return}
+ try{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const x=document.createElement('a');x.href=u;x.download=filename;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved '+filename)}catch{toast('Downloads are not available here. Use Copy table instead.')}
+}
+const fileBase=()=>'Cyrnn-corrected-bill'+(corrMeta().billNo?'-'+String(corrMeta().billNo).replace(/[^\w\-]+/g,'_'):'');
+$('#btnXlsx').addEventListener('click',async()=>{if(!A.hasData)return toast('Add the current bill first');if(!window.XLSX)return toast('Excel writer did not load');
+ const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(await sealed(billAOA()));ws['!cols']=formatCols().map(c=>({wch:c.f==='desc'?48:c.f==='remarks'?36:14}));XLSX.utils.book_append_sheet(wb,ws,'Corrected bill');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoaSafe(issueAOA())),'Issues');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoaSafe([['When','Action','Detail','Hash']].concat(S.audit.map(e=>[new Date(e.t).toLocaleString(),e.act,e.detail,e.h])))),'Audit trail');
+ log('Exported','Excel '+fileBase()+'.xlsx');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoaSafe([['Item','Description','Unit','Billed rate','Agreed rate','Corrected rate','Billed qty this bill','Corrected qty this bill','Billed amount','Corrected amount','Difference']].concat(A.rows.map(r=>[r.code,r.desc,r.unit,r.billed.rate??'',r.agreedRate??'',r.rate??'',r.billed.thisQty??'',r.thisQty,r.billed.amount??'',r.excluded?0:r.amount,r2((r.billed.amount||0)-(r.excluded?0:r.amount))])))),'Billed vs corrected');
+ saveFile(fileBase()+'.xlsx',new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'})))});
+$('#btnCsv').addEventListener('click',async()=>{if(!A.hasData)return toast('Add the current bill first');log('Exported','CSV');const csv=(await sealed(billAOA())).map(r=>r.map(c=>{const s=String(c??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\n');saveFile(fileBase()+'.csv','\ufeff'+csv)});
+$('#btnCopyBill').addEventListener('click',async()=>{if(!A.hasData)return toast('Add the current bill first');log('Exported','Copied table');copy((await sealed(billAOA())).map(r=>r.join('\t')).join('\n'),'Corrected bill copied — paste into Excel')});
+$('#btnPdf').addEventListener('click',async()=>{if(!A.hasData)return toast('Add the current bill first');const J=window.jspdf;if(!J?.jsPDF)return toast('PDF writer did not load');const seal=await sealOf();log('Exported','PDF');
+ const doc=new J.jsPDF({orientation:'landscape',unit:'pt',format:'a4'});const m=corrMeta(),cols=formatCols(),cur=S.settings.cur==='₹'?'Rs. ':S.settings.cur;
+ const mny=n=>(n<0?'-':'')+cur+Math.abs(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+ doc.setFontSize(15);doc.text((m.billNo?'Bill No. '+m.billNo:'Corrected bill')+' - rectified',40,40);doc.setFontSize(9);let y=58;
+ META.forEach(([k,l])=>{if(m[k]){doc.text(l+': '+String(m[k]).replace(/[^\x20-\x7e]/g,''),40,y);y+=12}});
+ doc.autoTable({startY:y+6,head:[cols.map(c=>c.label)],body:A.rows.map((r,i)=>cols.map(c=>{const v=cellVal(r,c.f,i);return isNumF(c.f)?fmtF(c.f,v):String(v??'').replace(/[^\x20-\x7e]/g,'')})),styles:{fontSize:7.5,cellPadding:3},headStyles:{fillColor:[11,20,51]},columnStyles:Object.fromEntries(cols.map((c,i)=>[i,isNumF(c.f)?{halign:'right'}:c.f==='desc'?{cellWidth:180}:{}]))});
+ doc.autoTable({startY:doc.lastAutoTable.finalY+12,margin:{left:doc.internal.pageSize.getWidth()-340},body:summaryLines().map(l=>[l.label.replace(/[^\x20-\x7e]/g,''),mny(l.value)]),styles:{fontSize:9},columnStyles:{1:{halign:'right'}},theme:'grid'});
+ doc.autoTable({startY:doc.lastAutoTable.finalY+16,head:[['#','Finding','Detail','Effect']],body:A.issues.map((i,n)=>[n+1,(i.code?i.code+' - ':'')+i.title,i.detail.replace(/[^\x20-\x7e]/g,''),i.impact?mny(i.impact):'']),styles:{fontSize:7.5},headStyles:{fillColor:[232,69,44]},columnStyles:{2:{cellWidth:400}}});
+ const pages=doc.getNumberOfPages();for(let p=1;p<=pages;p++){doc.setPage(p);doc.setFontSize(7);doc.text('Seal (SHA-256): '+seal+'   ·   page '+p+' of '+pages,40,doc.internal.pageSize.getHeight()-16)}
+ saveFile(fileBase()+'.pdf',doc.output('blob'))});
+
+/* ---------- settings ---------- */
+const SF=['cur','tol','gst','tds','tdsg','sd','ret','cess','dev','rateRule','qtyTrust','cap','extra','gstBase','round','gstType'];
+function renderSettings(){
+ $('#s_sector').innerHTML=Object.entries(SECTORS).map(([k,s])=>`<option value="${k}"${k===S.settings.sector?' selected':''}>${s.name}</option>`).join('');
+ SF.forEach(k=>{const e=$('#s_'+k);if(e)e.value=S.settings[k]??''});
+ $('#recov').innerHTML=(S.settings.recov||[]).map((r,i)=>`<div class="row" style="margin-bottom:8px;flex-wrap:nowrap"><input data-rec="${i}" data-f="label" value="${esc(r.label)}" placeholder="Recovery name" aria-label="Recovery name"><input data-rec="${i}" data-f="amount" value="${esc(r.amount??'')}" placeholder="Amount" inputmode="decimal" style="max-width:140px" aria-label="Recovery amount"><button class="sm ghost" data-delrec="${i}" aria-label="Remove recovery">✕</button></div>`).join('');
+}
+$('#v-settings').addEventListener('input',e=>{const t=e.target;
+ if(t.id==='s_sector'){const p=SECTORS[t.value];S.settings.sector=t.value;for(const k in p)if(k!=='name')S.settings[k]=p[k];renderSettings();recompute();return}
+ if(t.dataset.rec){S.settings.recov[+t.dataset.rec][t.dataset.f]=t.dataset.f==='amount'?num(t.value):t.value;recompute();return}
+ const k=t.id.replace('s_','');if(SF.includes(k))logLater('s'+k,'Setting changed',()=>`${k} = ${S.settings[k]}`);if(SF.includes(k)){S.settings[k]=['cur','rateRule','qtyTrust','cap','extra','gstBase','round','gstType'].includes(k)?t.value:(t.value.trim()===''?'':num(t.value)??t.value);recompute()}
+});
+$('#v-settings').addEventListener('change',e=>{if(e.target.tagName==='SELECT')e.target.dispatchEvent(new Event('input',{bubbles:true}))});
+$('#addRecov').addEventListener('click',()=>{(S.settings.recov||(S.settings.recov=[])).push({label:'',amount:null});renderSettings()});
+$('#recov').addEventListener('click',e=>{const b=e.target.closest('[data-delrec]');if(!b)return;S.settings.recov.splice(+b.dataset.delrec,1);renderSettings();recompute()});
+
+/* ---------- AI (Claude) ---------- */
+let AI=null,AIimg=false,AIsrc=null;
+// Outside claude.ai (e.g. the public website) AI runs on the user's own Anthropic API key, through the official SDK.
+const SDK_URL='https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.18.0/+esm';
+function looseJSON(t){t=String(t||'').replace(/^```(?:json)?\s*|\s*```$/g,'').trim();try{return JSON.parse(t)}catch{}const a=t.search(/[\[{]/);const b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));if(a>=0&&b>a)return JSON.parse(t.slice(a,b+1));throw {code:'bad_json',message:'AI did not return valid data'}}
+async function makeKeyAI(key){
+ const mod=await import(SDK_URL);const Anthropic=mod.default||mod.Anthropic;
+ const client=new Anthropic({apiKey:key,dangerouslyAllowBrowser:true});
+ const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
+ async function call(input,opts={}){
+  const messages=(typeof input==='string'?[{role:'user',content:input}]:input).map(m=>({role:m.role,content:m.content}));
+  if(opts.images?.length){const last=messages[messages.length-1];const blocks=[];for(const b of opts.images)blocks.push({type:'image',source:{type:'base64',media_type:/^image\/(png|jpeg|gif|webp)$/.test(b.type)?b.type:'image/jpeg',data:await toB64(b)}});blocks.push({type:'text',text:String(last.content)});last.content=blocks}
+  const effort=opts.modelTier==='complex'?'high':opts.modelTier==='quick'?'low':'medium';
+  const stream=client.beta.messages.stream({model:'claude-opus-5-5',max_tokens:64000,betas:['server-side-fallback-2026-07-01'],fallbacks:'default',output_config:{effort},messages},{signal:opts.signal});
+  let text='';if(opts.onText)stream.on('text',d=>{text+=d;opts.onText({text,delta:d})});
+  const msg=await stream.finalMessage();
+  if(msg.stop_reason==='refusal')throw {code:'refused',message:'Claude declined this request'};
+  text=msg.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+  return {text,truncated:msg.stop_reason==='max_tokens'};
+ }
+ call.json=async(input,opts)=>looseJSON((await call(String(input)+'\n\nReply with one JSON value only: no prose, no code fences.',opts)).text);
+ call.limits=async()=>({images:true});
+ return call;
+}
+async function connectKey(key,quiet){
+ try{AI=await makeKeyAI(key);AIsrc='key';AIimg=true;aiUI();if(!quiet){log('AI connected','Own Anthropic API key (key not logged)');toast('AI connected with your API key')}}
+ catch(e){AI=null;AIsrc=null;aiUI();if(!quiet)toast('Could not load the AI library: '+(e?.message||e))}
+}
+$('#keyForm').addEventListener('submit',e=>{e.preventDefault();const k=$('#apiKeyIn').value.trim();$('#apiKeyIn').value='';if(!/^sk-ant-[\w-]{20,}$/.test(k))return toast('That does not look like an Anthropic API key');
+ try{sessionStorage.removeItem(KKEY);localStorage.removeItem(KKEY);($('#keyRemember').checked?localStorage:sessionStorage).setItem(KKEY,k)}catch{}connectKey(k)});
+$('#keyForget').addEventListener('click',()=>{try{sessionStorage.removeItem(KKEY);localStorage.removeItem(KKEY)}catch{}if(AIsrc==='key'){AI=null;AIsrc=null}aiUI();log('AI disconnected','API key forgotten');toast('API key forgotten on this device')});
+function aiUI(){
+ const on=!!AI;$('#btnAiAll').hidden=!on;$('#btnClauseAi').hidden=!on;$('#btnAiReview').hidden=!on;
+ const inClaude=!!window.claude?.use;$('#keyBox').hidden=inClaude;
+ $('#aiConnState').textContent=AIsrc==='claude'?'Connected: Claude, running inside claude.ai. Nothing to set up.':AIsrc==='key'?'Connected with your own API key (Claude Opus 5.5).':inClaude?'AI is not available in this view.':'Not connected. Add your API key below to turn on AI reading, the double-check and the expert panel.';
+ $('#aiNote').textContent=on?(AIimg?'AI reading is on: scanned pages and photos are read by Claude, and any document can be extracted more precisely with AI extract.':'AI extraction is on. Reading photos is not available in this view, so add text PDFs, Excel or Word files.'):'Reading PDFs, spreadsheets and Word files works on this device. Photos and scanned pages need AI reading, which turns on when Cyrnn is opened in Claude.';
+ $('#askNote').textContent=on?'':'Asking questions needs AI: open Cyrnn in Claude, or add your API key under Rules & sector. Until then, use the search box in the document viewer.';
+ $('#aiNote').textContent=on?$('#aiNote').textContent:(inClaude?$('#aiNote').textContent:'Reading PDFs, spreadsheets and Word files works on this device. For photos, scans, the AI double-check and the expert panel, add your Anthropic API key under Rules & sector.');
+ renderDocs();
+}
+(async()=>{for(let i=0;i<30&&!window.claude?.use;i++)await new Promise(r=>setTimeout(r,100));try{AI=await window.claude?.use?.('sample')??null}catch{AI=null}if(AI){AIsrc='claude';try{const l=await AI.limits();AIimg=!!l?.images}catch{}aiUI();return}
+ let k=null;try{k=sessionStorage.getItem(KKEY)||localStorage.getItem(KKEY)}catch{}
+ if(k&&!window.claude?.use)await connectKey(k,true);else aiUI()})();
+const aiErr=e=>{const c=e?.code;toast(c==='not_granted'?'AI was not allowed':c==='rate_limited'?'AI is busy — try again in a minute':'AI could not finish: '+(e?.message||c||e))};
+const ROLE_DESC={agreement:'tender / contract agreement / schedule of rates (BOQ)',prev:'previous running bill (already passed)',cur:'present month running bill (to be checked)',mb:'measurement book / measurement sheet (measured quantities up to date)',other:'supporting contract document'};
+async function pageImages(d){
+ const F=FILES[d.id];if(!F)throw new Error('Add the file again — page images are not kept between visits');
+ if(d.kind==='image')return [F.file];
+ const out=[];for(let p=1;p<=Math.min(F.pdf.numPages,12);p++){const pg=await F.pdf.getPage(p);const vp=pg.getViewport({scale:2});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.85)))}
+ return out;
+}
+async function aiRead(d){
+ if(!AI)return;d.status='reading';renderDocs();log('AI reading',d.name+(d.scanned?' (scanned pages sent as images)':''));
+ try{
+  if(d.scanned&&!String(d.text||'').trim()){
+   if(!AIimg)throw new Error('Image reading is not available here');
+   const imgs=await pageImages(d);let txt='';
+   for(let i=0;i<imgs.length;i+=3){const r=await AI('Transcribe every word and number on these document page images exactly as printed, in reading order. Reproduce each table as tab-separated rows, one row per line, keeping the heading row and every column, including empty cells as empty tabs. Copy item numbers, units, quantities, rates and amounts digit for digit; never round, never guess. If a digit is unreadable write ? in its place. Handwritten figures count. No commentary.',{images:imgs.slice(i,i+3),modelTier:'complex'});txt+=r.text+'\n'}
+   d.text=txt;d.sheets=[{name:'scan',rows:txt.split('\n').map(l=>l.split('\t'))}];
+  }
+  await aiExtract(d);
+  if(['agreement','prev','cur','mb'].includes(d.role))await aiVerify(d,false);
+  d.status='ai';
+ }catch(e){d.status=d.text?'read':'scan';aiErr(e)}
+ renderDocs();renderData();recompute();if(openDoc===d)showText();
+}
+async function aiExtract(d,note=''){
+ if(!['agreement','prev','cur','mb'].includes(d.role)){scanClauses();return}
+ const text=mask(String(d.text||'').slice(0,90000));
+ const v=await AI.json(`${note}You extract structured data from a ${ROLE_DESC[d.role]} so a bill can be checked. Reply with JSON only, exactly this shape:
+{"meta":{"billNo":"","period":"","date":"","contractor":"","work":"","agreementNo":""},
+"headers":["item-table column headings exactly as printed, left to right"],
+"items":[{"code":"","desc":"","unit":"","qty":null,"rate":null,"prevQty":null,"thisQty":null,"cumQty":null,"amount":null}],
+"summary":[{"label":"summary line as printed, e.g. Gross amount, GST @18%, Less TDS 2%, Net payable","value":0}],
+"rules":{"gst":null,"tds":null,"tdsg":null,"sd":null,"ret":null,"cess":null,"dev":null,"clauses":[{"topic":"","quote":""}]}}
+Rules: numbers are plain numbers, no commas or currency. For an agreement, qty is the tendered/agreed quantity and rate the agreed rate. For a measurement book, qty is the total measured quantity up to date for each item (add up the measurement entries of an item if needed). For a bill, prevQty is quantity up to the previous bill, thisQty the quantity in this bill, cumQty the up-to-date quantity, amount the amount for this bill only. Percentages in rules are numbers (18 for 18%); dev is the allowed quantity deviation percent. clauses: up to 12 short exact quotes on payment, escalation, penalty, deviation, retention, taxes, extra items. Use null where absent. Include every line item; do not invent anything.
+Document text:
+<<<
+${text}
+>>>`,{modelTier:'complex'});
+ if(!v||typeof v!=='object')throw new Error('No data returned');
+ const items=(v.items||[]).filter(i=>i&&i.desc).map(i=>normItem(i,d.role==='mb'?'agreement':d.role));
+ // self-reconciliation: line amounts must add to the stated total; re-read once if they do not
+ if(!note&&['prev','cur'].includes(d.role)&&Array.isArray(v.summary)){
+  const g=v.summary.find(l=>l&&sumKey(l.label)==='gross'&&num(l.value)!=null);const tot=r2(items.reduce((t,i)=>t+(i.amount||0),0));
+  if(g&&items.length&&Math.abs(tot-num(g.value))>Math.max(1,num(S.settings.tol)||1))return aiExtract(d,`IMPORTANT: a first reading gave line amounts adding to ${tot} while the document's gross total is ${num(g.value)}. Some lines were probably missed, merged or misread. Read the table again line by line and get every line right. Report the bill exactly as printed even if the bill itself is wrong.\n\n`);
+ }
+ if(d.role==='mb'){if(items.length)S.mb=mergeItems(S.mb,items,d);d.found=items.length;return}
+ if(d.role==='agreement'){if(items.length)S.rates=mergeItems(S.rates,items,d);S.agreementMeta={...(S.agreementMeta||{}),...clean(v.meta)}}
+ else{const b=S[d.role];if(items.length){b.items=mergeItems(b.items,items,d)}if(Array.isArray(v.headers)&&v.headers.length)b.headers=v.headers.map(String).slice(0,16);if(Array.isArray(v.summary)&&v.summary.length)applySummary(b,v.summary.filter(l=>l&&num(l.value)!=null).map(l=>({label:String(l.label),value:num(l.value)})));b.meta={...b.meta,...clean(v.meta)}}
+ d.found=items.length;
+ const ru=v.rules||{};
+ S.clauses=S.clauses.filter(c=>c.src!=='ai'||c.doc!==d.id);
+ for(const k of['gst','tds','tdsg','sd','ret','cess','dev'])if(num(ru[k])!=null){const lab=CLAUSES.find(c=>c.k===k)?.label||k;S.clauses.push({k,label:lab,pct:num(ru[k]),snips:[{doc:d.name,t:'Read by AI from '+d.name}],src:'ai',doc:d.id})}
+ for(const c of(ru.clauses||[]).slice(0,12))if(c&&c.quote)S.clauses.push({k:'note',label:String(c.topic||'Clause'),pct:null,snips:[{doc:d.name,t:String(c.quote)}],src:'ai',doc:d.id});
+}
+// AI double-check: compares the extracted table with the source, row by row, and fixes misreads
+async function aiVerify(d,manual){
+ if(!AI)return;const list=docList(d);if(!list)return;const its=list.filter(i=>i._doc===d.id);if(!its.length||!d.text)return;
+ const isBill=['prev','cur'].includes(d.role);
+ const cols=d.role==='agreement'?['code','desc','unit','qty','rate']:d.role==='mb'?['code','desc','unit','qty']:['code','desc','unit','prevQty','thisQty','cumQty','rate','amount'];
+ if(manual){d.status='reading';renderDocs()}
+ try{
+  const table=its.map((i,n)=>[n,...cols.map(c=>i[c]??'')].join('\t')).join('\n');
+  const v=await AI.json(`You are double-checking a data-entry job for a bill audit. Below is the source text of a ${ROLE_DESC[d.role]} and the table extracted from it. Compare every row and every number with the source, digit by digit. Reply with JSON only:
+{"fixes":[{"row":0,"field":"one of: ${cols.join(', ')}","value":"the value exactly as in the source","reason":"short reason"}],"missing":[{${cols.map(c=>`"${c}":null`).join(',')}}],"summary":[{"label":"","value":0}]}
+List only real differences: misread or dropped digits, decimal points, shifted columns, wrong units, merged or split rows, wrong item numbers. Report the source as printed even if the source's own arithmetic is wrong — do not correct the bill. missing = line items in the source that the table left out. summary = ${isBill?'every totals line of the bill as printed (gross, taxes, deductions, net)':'an empty list'}. Numbers plain, no commas or currency. Empty lists if everything matches.
+Columns: row\t${cols.join('\t')}
+Table:
+${mask(table)}
+Source:
+<<<
+${mask(String(d.text).slice(0,90000))}
+>>>`,{modelTier:'complex'});
+  let n=0;
+  for(const f of(v?.fixes||[])){const it=its[+f.row];if(!it||!cols.includes(f.field))continue;const txt=['code','desc','unit'].includes(f.field);const val=txt?String(f.value??''):num(f.value);if(val==null||(!txt&&isNaN(val)))continue;const old=it[f.field];if(String(old??'')===String(val))continue;it[f.field]=val;(it._fix||(it._fix={}))[f.field]=`AI: ${f.reason||'corrected from source'} (was ${old??'blank'})`;n++}
+  for(const m of(v?.missing||[])){if(!m||!m.desc)continue;const it=normItem(m,d.role==='mb'||d.role==='agreement'?'agreement':d.role);it._doc=d.id;it._fix={desc:'AI: this row was missing from the first reading'};list.push(it);n++}
+  if(isBill&&Array.isArray(v?.summary)&&v.summary.length){const ls=v.summary.filter(l=>l&&num(l.value)!=null).map(l=>({label:String(l.label),value:num(l.value)}));if(ls.length)applySummary(S[d.role],ls)}
+  d.verified=n;log('AI double-check',`${d.name}: ${n} correction${n===1?'':'s'}`);if(manual)toast(n?`AI double-check fixed ${n} value${n>1?'s':''} — outlined in Bill data`:'AI double-check: every value matches the source');
+ }catch(e){if(manual)aiErr(e)}
+ if(manual){d.status=d.status==='reading'?(d.verified!=null?'ai':'read'):d.status;renderDocs();renderData();recompute()}
+}
+const clean=o=>Object.fromEntries(Object.entries(o||{}).filter(([,v])=>v!=null&&String(v).trim()).map(([k,v])=>[k,String(v)]));
+$('#btnAiAll').addEventListener('click',async()=>{const b=$('#btnAiAll');b.disabled=true;for(const d of S.docs){if(d.status==='error')continue;await aiRead(d)}b.disabled=false;toast('All documents read')});
+$('#btnClauseAi').addEventListener('click',async()=>{const ag=S.docs.filter(d=>d.role==='agreement'&&d.text);if(!ag.length)return toast('Add the agreement first');const b=$('#btnClauseAi');b.disabled=true;b.innerHTML='<span class="spin"></span> Reading';for(const d of ag){try{await aiExtract(d)}catch(e){aiErr(e)}}b.disabled=false;b.textContent='Deep read with AI';renderData();recompute()});
+$('#btnAiReview').addEventListener('click',async()=>{
+ if(!A.hasData)return toast('Add the current bill first');const b=$('#btnAiReview');b.disabled=true;
+ const strip=l=>l.slice(0,300).map(({_doc,_fix,...r})=>r);
+ const ctx=S.docs.filter(d=>d.role==='agreement'||d.role==='other').map(d=>'### '+d.name+'\n'+String(d.text||'').slice(0,25000)).join('\n\n').slice(0,60000);
+ const DATA=mask(`Rules in use: ${JSON.stringify(S.settings)}
+Agreement items: ${JSON.stringify(strip(S.rates))}
+Measurement book: ${JSON.stringify(strip(S.mb))}
+Previous bill: ${JSON.stringify({meta:S.prev.meta,items:strip(S.prev.items),summary:S.prev.summary})}
+Current bill (as claimed): ${JSON.stringify({meta:S.cur.meta,items:strip(S.cur.items),summary:S.cur.summary})}
+Cyrnn's corrected figures: gross ${A.gross}, net ${A.tot.net}; billed net ${A.billedNet}
+Findings the automatic checks already made: ${JSON.stringify(A.issues.filter(i=>!i.ai).map(i=>(i.code?i.code+' ':'')+i.title))}
+Contract text:
+<<<
+${ctx}
+>>>`);
+ const SHAPE='{"findings":[{"sev":"high|med|low","code":"item code or empty","desc":"item description or Summary","title":"short finding","detail":"one or two sentences","evidence":"the exact clause, figures or lines from the data that prove it","impact":0,"confidence":0}]}';
+ const results=[];log('AI expert panel','Started ('+PANEL.length+' specialists + chief auditor)');
+ try{
+  for(let i=0;i<PANEL.length;i++){const [id,name,focus]=PANEL[i];b.innerHTML=`<span class="spin"></span> Panel ${i+1}/${PANEL.length + 1}: ${name}`;
+   try{const v=await AI.json(`You are a ${name} with decades of experience auditing Indian public-works and commercial contract bills, sitting on an audit panel. Work only on your specialty: ${focus}.
+Check the present month bill against the agreement, measurement book, previous bill and contract text below. Recompute every figure you rely on. Report only problems the documents prove, with evidence; never speculate, never repeat a finding the automatic checks already made. confidence is 0-100: how sure you are after rechecking; leave out anything below 60. impact = estimated amount over-billed in rupees (negative if under-billed), 0 if it cannot be quantified. Reply with JSON only, this shape: ${SHAPE}. An empty list is a good answer when nothing more is wrong.
+${DATA}`,{modelTier:'complex'});
+    for(const f of(v?.findings||[]))if(f&&f.title)results.push({...f,expert:id})}catch(e){if(e?.code==='rate_limited'||e?.code==='not_granted')throw e}
+  }
+  b.innerHTML=`<span class="spin"></span> Panel ${PANEL.length+1}/${PANEL.length+1}: chief auditor`;
+  let final=[];
+  if(results.length){
+   const v=await AI.json(`You are the chief auditor chairing a panel of specialists (${PANEL.map(p=>p[0]+' = '+p[1]).join('; ')}). Below are their findings on a contract bill, followed by the data. For each finding: recheck it yourself against the data, merge duplicates (list every expert who raised it, keep the strongest evidence), drop anything the data does not prove or that repeats an automatic finding, and set the final severity, a short category, impact and confidence (0-100). Keep only findings with confidence 60 or more. Reply with JSON only: {"issues":[{"sev":"high|med|low","cat":"","code":"","desc":"","title":"","detail":"","evidence":"","impact":0,"confidence":0,"experts":["id"]}]}
+Panel findings: ${mask(JSON.stringify(results))}
+${DATA}`,{modelTier:'complex'});
+   final=(v?.issues||[]).filter(i=>i&&i.title&&(num(i.confidence)??0)>=60);
+  }
+  const names=Object.fromEntries(PANEL.map(p=>[p[0],p[1]]));
+  S.aiIssues=final.map(i=>({sev:['high','med','low'].includes(i.sev)?i.sev:'med',cat:String(i.cat||'AI panel'),code:String(i.code||''),desc:String(i.desc||''),title:String(i.title),detail:String(i.detail||''),evidence:String(i.evidence||''),conf:Math.round(num(i.confidence)||0),experts:(Array.isArray(i.experts)?i.experts:[]).map(x=>names[x]||String(x)).slice(0,5),impact:num(i.impact)||0,field:'desc',row:-3}));
+  log('AI expert panel',`${results.length} raw findings → ${S.aiIssues.length} confirmed by chief auditor`);
+  toast(S.aiIssues.length?`Expert panel confirmed ${S.aiIssues.length} more finding${S.aiIssues.length>1?'s':''}`:'Expert panel found nothing further');recompute();
+ }catch(e){aiErr(e)}
+ b.disabled=false;b.textContent='AI expert panel scan';
+});
+const PANEL=[
+ ['qs','Quantity surveyor','measurements and units, unit conversions, quantities against the measurement book and the agreement, deviation limits, carry-forward from the last bill, and quantity logic between related items (plaster area against masonry, paint area against plaster, reinforcement kg per cum of concrete in a normal range)'],
+ ['contract','Contract and tender specialist','agreement clauses and special conditions, BOQ descriptions against what was billed, agreed rates, extra and substituted items, escalation or price variation, liquidated damages and penalties, advances and their recovery, payment terms, deviation orders'],
+ ['tax','Tax and statutory officer','GST rate and base for this kind of work, CGST/SGST against IGST, income-tax TDS section and rate, GST TDS, labour cess, security deposit, retention, rounding, statutory deductions missing or worked out wrongly'],
+ ['forensic','Forensic auditor','signs of over-billing or manipulation: duplicate or split items, inflated or changed rates, quantities that jump unrealistically, round-figure fabrication, totals that do not tie, work billed beyond what is physically possible, inconsistencies between documents'],
+ ['engineer','Engineer-in-charge','technical sense of the work: whether the billed sequence fits the stage of work, whether grades and specifications match the agreement, items billed before their prerequisite work, and whether units suit each item']
+];
+function renderChat(){$('#chat').innerHTML='<div class="msg a">Try: "What is the escalation clause?", "Which items exceed the tendered quantity?", "Is labour cess deductible on this contract?"</div>'+S.chat.map(m=>`<div class="msg ${m.r}">${esc(m.t)}</div>`).join('');const c=$('#chat');c.scrollTop=c.scrollHeight}
+$('#askForm').addEventListener('submit',async e=>{e.preventDefault();const q=$('#askIn').value.trim();if(!q)return;if(!AI)return toast('Asking needs Cyrnn opened in Claude');
+ S.chat.push({r:'u',t:q});S.chat.push({r:'a',t:'Reading the documents…'});renderChat();$('#askIn').value='';
+ const ctx=mask(S.docs.map(d=>`### ${d.name} (${ROLES[d.role].short})\n`+String(d.text||'').slice(0,30000)).join('\n\n').slice(0,120000));log('AI question',q.slice(0,120));
+ const hist=S.chat.slice(-9,-2).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}));
+ try{const msg=hist.concat([{role:'user',content:`Answer using only these contract and billing documents. Quote the exact clause or figure and name the document. Say plainly if the documents do not answer it. Be brief.\n\nCheck summary: ${A.hasData?`billed net ${A.billedNet}, corrected net ${A.tot.net}, findings: ${A.issues.slice(0,25).map(i=>i.title+' '+i.code).join('; ')}`:'no bill yet'}\n\nDocuments:\n${ctx}\n\nQuestion: ${q}`}]);
+  const last=S.chat[S.chat.length-1];
+  await AI(msg,{modelTier:'default',cache:false,onText:({text})=>{last.t=text;renderChat()}});
+ }catch(err){S.chat[S.chat.length-1].t='Could not answer: '+(err?.message||err?.code||err)}
+ renderChat();save();
+});
+
+/* ---------- camera ---------- */
+let stream=null;
+$('#camRole').innerHTML=Object.entries(ROLES).map(([k,r])=>`<option value="${k}"${k==='cur'?' selected':''}>${r.name}</option>`).join('');
+$('#btnCam').addEventListener('click',async()=>{$('#camModal').classList.add('on');$('#camMsg').textContent='';
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:2480}}});const v=$('#camVideo');v.srcObject=stream;v.hidden=false;await v.play();$('#camShot').hidden=false;$('#camMsg').textContent='Camera is on. Hold the page flat and fill the frame.'}
+ catch{$('#camVideo').hidden=true;$('#camShot').hidden=true;$('#camMsg').textContent='The camera is not available here. Take or pick a photo instead.'}});
+const camStop=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;$('#camModal').classList.remove('on')};
+$('#camClose').addEventListener('click',camStop);
+$('#camShot').addEventListener('click',()=>{const v=$('#camVideo');const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(b=>{const f=new File([b],'Scan '+new Date().toLocaleString().replace(/[/:]/g,'-')+'.jpg',{type:'image/jpeg'});addFiles([f],$('#camRole').value);toast('Page captured')},'image/jpeg',.9)});
+$('#camFile').addEventListener('change',e=>{if(e.target.files.length){addFiles([...e.target.files],$('#camRole').value);camStop()}e.target.value=''});
+
+/* ---------- sample ---------- */
+function loadSample(){
+ const rates=[['1','Earthwork in excavation in all soils, lead up to 50 m','cum',500,245],['2','Plain cement concrete 1:4:8 in foundation','cum',60,4850],['3','Reinforced cement concrete M25 in slabs, beams and columns','cum',120,7650],['4','TMT reinforcement steel Fe500D, cutting, bending and placing','kg',14000,78.5],['5','Brick masonry in cement mortar 1:6 in superstructure','cum',180,6120],['6','12 mm cement plaster 1:4 on walls','sqm',1400,285],['7','Vitrified tile flooring 600 x 600 mm','sqm',420,1180],['8','Acrylic emulsion paint, two coats over primer','sqm',2600,145]];
+ S.rates=rates.map(([code,desc,unit,qty,rate])=>({code,desc,unit,qty,rate,_doc:'sample-a'}));
+ const prev=[['1','Earthwork in excavation in all soils, lead up to 50 m','cum',300,180,480,245],['2','Plain cement concrete 1:4:8 in foundation','cum',40,18,58,4850],['3','Reinforced cement concrete M25 in slabs, beams and columns','cum',20,42,62,7650],['4','TMT reinforcement steel Fe500D, cutting, bending and placing','kg',2500,4600,7100,78.5],['5','Brick masonry in cement mortar 1:6 in superstructure','cum',0,40,40,6120]];
+ S.prev={meta:{billNo:'RA-2',period:'October 2026',date:'05/11/2026',agreementNo:'AGR/CW/2026/014',work:'Construction of community hall, Ward 7',contractor:'Sample Builders'},headers:['Sl. No.','Description of item','Unit','Qty up to previous bill','Qty this bill','Qty up to date','Rate (Rs.)','Amount this bill (Rs.)','Remarks'],items:prev.map(([code,desc,unit,p,t,c,rate])=>({code,desc,unit,prevQty:p,thisQty:t,cumQty:c,rate,amount:r2(t*rate),_doc:'sample-p'})),summary:{lines:[]}};
+ const pg=r2(sum(S.prev.items,'amount'));applySummary(S.prev,[{label:'Gross amount of this bill',value:pg},{label:'Add GST @ 18%',value:r2(pg*.18)},{label:'Less income tax (TDS) @ 2%',value:r2(pg*.02)},{label:'Less GST TDS @ 2%',value:r2(pg*.02)},{label:'Less security deposit @ 5%',value:r2(pg*.05)},{label:'Less labour cess @ 1%',value:r2(pg*.01)},{label:'Net amount payable',value:r2(pg*1.08)}]);
+ const cur=[['1','Earthwork in excavation in all soils, lead up to 50 m','cum',480,160,640,245,39200],['2','Plain cement concrete 1:4:8 in foundation','cum',58,4,62,4950,19800],['3','Reinforced cement concrete M25 in slabs, beams and columns','cum',60,38,98,7650,297000],['4','TMT reinforcement steel Fe500D, cutting, bending and placing','MT',7.1,3.9,11,78500,306150],['5','Brick masonry in cement mortar 1:6 in superstructure','cum',40,85,125,6120,520200],['6','12 mm cement plaster 1:4 on walls','sqm',0,610,610,295,179950],['6A','Anti-termite treatment to foundations','sqm',0,400,400,62,24800],['8','Acrylic emulsion paint, two coats over primer','sqm',0,300,300,145,43500],['8','Acrylic emulsion paint, two coats over primer','sqm',0,300,300,145,43500]];
+ S.cur={meta:{billNo:'RA-3',period:'November 2026',date:'04/12/2026',agreementNo:'AGR/CW/2026/014',work:'Construction of community hall, Ward 7',contractor:'Sample Builders'},headers:['Sl. No.','Description','Unit','Previous qty','This bill qty','Up to date qty','Rate','Amount'],items:cur.map(([code,desc,unit,p,t,c,rate,amount])=>({code,desc,unit,prevQty:p,thisQty:t,cumQty:c,rate,amount,_doc:'sample-c'})),summary:{lines:[]}};
+ applySummary(S.cur,[{label:'Gross amount',value:1480000},{label:'GST @ 18%',value:266400},{label:'Less TDS @ 2%',value:29600},{label:'Less security deposit @ 5%',value:74000},{label:'Net payable',value:1642800}]);
+ const agText=`AGREEMENT No. AGR/CW/2026/014\nName of work: Construction of community hall, Ward 7\nContractor: Sample Builders\n\nSCHEDULE OF QUANTITIES AND RATES\n${rates.map(r=>r.join('\t')).join('\n')}\n\nSPECIAL CONDITIONS\n12. Running account bills shall be submitted monthly and payment will be made within 30 days of certification.\n14. GST at 18% shall be paid extra on the value of work done.\n15. Income tax (TDS) at 2% under section 194C and GST TDS at 2% under section 51 shall be deducted from each bill.\n16. Security deposit at 5% of the gross value of each running bill shall be recovered.\n17. Labour welfare cess at 1% shall be deducted under the BOCW Act.\n18. Quantities may vary up to a deviation limit of 25% of the agreement quantity of any item; quantities beyond this limit shall be paid only after approval of a deviation statement.\n19. No extra item shall be executed or paid without prior written approval of the rate by the engineer-in-charge.\n21. Liquidated damages at 0.5% per week of delay, subject to a maximum of 10% of the contract value.\n22. No price escalation is payable on this contract.`;
+ const txt=b=>`${b.meta.billNo} for ${b.meta.period}\nName of work: ${b.meta.work}\n${b.headers.join('\t')}\n${b.items.map(i=>[i.code,i.desc,i.unit,i.prevQty,i.thisQty,i.cumQty,i.rate,i.amount].join('\t')).join('\n')}\n${b.summary.lines.map(l=>l.label+'\t'+l.value).join('\n')}`;
+ const mbRows=[['1','Earthwork in excavation in all soils, lead up to 50 m','cum',640],['2','Plain cement concrete 1:4:8 in foundation','cum',62],['3','Reinforced cement concrete M25 in slabs, beams and columns','cum',98],['4','TMT reinforcement steel Fe500D, cutting, bending and placing','kg',11000],['5','Brick masonry in cement mortar 1:6 in superstructure','cum',120],['6','12 mm cement plaster 1:4 on walls','sqm',610],['6A','Anti-termite treatment to foundations','sqm',400],['8','Acrylic emulsion paint, two coats over primer','sqm',300]];
+ S.mb=mbRows.map(([code,desc,unit,qty])=>({code,desc,unit,qty,_doc:'sample-m'}));S.match={};
+ S.docs=[{id:'sample-m',name:'Sample measurement book MB-07 up to 30 Nov 2026.pdf',role:'mb',kind:'text',text:'MEASUREMENT BOOK MB-07 — abstract of measured quantities up to 30/11/2026\n'+mbRows.map(r=>r.join('\t')).join('\n'),status:'read',found:8},{id:'sample-a',name:'Sample agreement AGR-CW-2026-014.pdf',role:'agreement',kind:'text',text:agText,status:'read',found:8},{id:'sample-p',name:'Sample RA-2 bill October 2026.xlsx',role:'prev',kind:'text',text:txt(S.prev),status:'read',found:5},{id:'sample-c',name:'Sample RA-3 bill November 2026.xlsx',role:'cur',kind:'text',text:txt(S.cur),status:'read',found:9}];
+ S.settings={...structuredClone(DEF.settings)};S.aiIssues=[];S.chat=[];log('Worked example loaded','Sample documents with planted mistakes');
+ scanClauses();renderAll();toast('Worked example loaded — a sample with deliberate mistakes');location.hash='checks';
+}
+$('#btnSample').addEventListener('click',loadSample);
+
+/* ---------- project save / load ---------- */
+const packState=()=>{const o=structuredClone(S);return o};
+// password dialog: resolves {pw} | {skip:true} | null
+function askPassword({title,msg,confirm,allowSkip}){
+ return new Promise(res=>{
+  const m=$('#pwModal');$('#pwTitle').textContent=title;$('#pwMsg').textContent=msg;$('#pwIn').value='';$('#pw2In').value='';$('#pwErr').textContent='';
+  $('#pw2Box').hidden=!confirm;$('#pwSkip').hidden=!allowSkip;m.classList.add('on');setTimeout(()=>$('#pwIn').focus(),30);
+  const done=v=>{m.classList.remove('on');$('#pwIn').value='';$('#pw2In').value='';$('#pwForm').onsubmit=null;$('#pwSkip').onclick=null;$('#pwCancel').onclick=null;res(v)};
+  $('#pwForm').onsubmit=e=>{e.preventDefault();const p=$('#pwIn').value;if(p.length<8){$('#pwErr').textContent='Use at least 8 characters.';return}if(confirm&&p!==$('#pw2In').value){$('#pwErr').textContent='The two passwords differ.';return}done({pw:p})};
+  $('#pwSkip').onclick=()=>done({skip:true});$('#pwCancel').onclick=()=>done(null);
+ });
+}
+$('#btnSaveProj').addEventListener('click',async()=>{
+ const r=await askPassword({title:'Protect this project file',msg:'Encrypt the file with AES-256 so only someone with the password can open it. Cyrnn cannot recover a lost password.',confirm:true,allowSkip:true});if(!r)return;
+ const name='Cyrnn-project-'+String(S.cur.meta?.billNo||'draft').replace(/[^\w\-]+/g,'_')+'.json';let data=JSON.stringify(packState());
+ if(r.pw){data=await encryptText(data,r.pw);log('Project saved','Encrypted (AES-256-GCM) '+name)}else log('Project saved','Unencrypted '+name);
+ saveFile(name,data);
+});
+$('#projIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ let o;try{o=JSON.parse(await f.text())}catch{return toast('That file is not a Cyrnn project')}
+ if(o&&o.cyrnnEncrypted){let tries=0;for(;;){const r=await askPassword({title:'Encrypted project',msg:'Enter the password this project was saved with.',confirm:false,allowSkip:false});if(!r)return;try{o=JSON.parse(await decryptText(o,r.pw));break}catch{if(++tries>=5){log('Project open failed','5 wrong passwords: '+f.name);return toast('Wrong password')}toast('Wrong password — try again')}}}
+ try{S=merge(o);renderAll();log('Project opened',f.name);toast('Project opened')}catch{toast('That file is not a Cyrnn project')}
+});
+let resetArm=0;
+$('#btnReset').addEventListener('click',()=>{const b=$('#btnReset');if(Date.now()-resetArm>4000){resetArm=Date.now();b.textContent='Press again to clear everything';setTimeout(()=>b.textContent='Start over',4000);return}const keepA=S.audit,keepB=S.auditBase,keepS=S.sec;S=structuredClone(DEF);S.audit=keepA;S.auditBase=keepB;S.sec=keepS;log('Started over','Project data cleared');for(const k in FILES)delete FILES[k];openDoc=null;$('#vwText').textContent='Open any document with View to read and search it here.';$('#vwThumbs').innerHTML='';$('#vwName').textContent='Nothing open';b.textContent='Start over';renderAll();toast('Cleared')});
+function merge(o){const s=structuredClone(DEF);if(!o||typeof o!=='object')return s;Object.assign(s,o);s.settings={...DEF.settings,...(o.settings||{})};s.sec={...DEF.sec,...(o.sec||{})};if(!Array.isArray(s.audit))s.audit=[];for(const k of['prev','cur'])s[k]={...blankBill(),...(o[k]||{})};s.docs=(o.docs||[]).map(d=>({...d,status:d.status==='reading'?'read':d.status}));return s}
+let svT;
+function save(){clearTimeout(svT);svT=setTimeout(()=>{if(S.sec?.noStore){try{localStorage.removeItem(KEY);localStorage.setItem(NOSTORE,'1')}catch{}return}try{localStorage.removeItem(NOSTORE)}catch{}try{localStorage.setItem(KEY,JSON.stringify(S))}catch{try{const lite={...S,docs:S.docs.map(d=>({...d,text:String(d.text||'').slice(0,20000),sheets:undefined}))};localStorage.setItem(KEY,JSON.stringify(lite))}catch{}}},400)}
+
+/* ---------- security view ---------- */
+async function renderSecurity(){
+ $('#secMask').checked=!!S.sec.mask;$('#secNoStore').checked=!!S.sec.noStore;
+ const inClaude=!!window.claude?.use;
+ const cards=[['Data storage',S.sec.noStore?'Nothing kept after the tab closes':'Kept in this browser only','ok'],['AI privacy mask',S.sec.mask?'On — IDs and bank details hidden':'Off — text sent as is',S.sec.mask?'ok':'warn'],['AI connection',AI?(AIsrc==='key'?'Your own API key, direct to Anthropic':'Claude, inside claude.ai'):'Off',AI?'ok':''],['Libraries','Pinned versions, integrity-checked (SRI)','ok'],['Exports','Sealed, formula-injection guarded','ok'],['Project files','AES-256-GCM encryption available','ok']];
+ $('#secCards').innerHTML=cards.map(([h,t,c])=>`<div class="card tilt"><small class="muted">${h}</small><div style="margin-top:6px;font-weight:700">${esc(t)}</div>${c?`<span class="chip ${c}" style="margin-top:8px">${c==='ok'?'protected':'check'}</span>`:''}</div>`).join('');
+ const rows=S.audit.slice(-300).reverse();
+ $('#auditRows').innerHTML=rows.map(e=>`<tr><td class="small muted" style="white-space:nowrap">${esc(new Date(e.t).toLocaleString())}</td><td>${esc(e.act)}</td><td class="small" title="${esc(e.h)}">${esc(e.detail)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">No activity yet.</td></tr>';
+ const cs=$('#chainState');cs.textContent='checking…';cs.className='chip';
+ const bad=await verifyChain();cs.textContent=bad<0?`chain intact · ${S.audit.length} entries`:`tampered at entry ${bad+1}`;cs.className='chip '+(bad<0?'ok':'err');
+}
+$('#secMask').addEventListener('change',e=>{S.sec.mask=e.target.checked;log('Security setting',`AI privacy mask ${S.sec.mask?'on':'off'}`);save();renderSecurity()});
+$('#secNoStore').addEventListener('change',e=>{S.sec.noStore=e.target.checked;log('Security setting',`Keep data on device: ${S.sec.noStore?'no':'yes'}`);save();renderSecurity();toast(S.sec.noStore?'Bill data will not be kept after this tab closes':'Bill data is kept in this browser')});
+let wipeArm=0;
+$('#btnWipe').addEventListener('click',()=>{const b=$('#btnWipe');if(Date.now()-wipeArm>4000){wipeArm=Date.now();b.textContent='Press again to wipe everything, including the audit trail';setTimeout(()=>b.textContent='Wipe all data from this device',4000);return}
+ const keep=S.sec.noStore;S=structuredClone(DEF);S.sec.noStore=keep;for(const k in FILES)delete FILES[k];
+ try{localStorage.removeItem(KEY);localStorage.removeItem(KKEY);sessionStorage.removeItem(KKEY)}catch{}
+ if(AIsrc==='key'){AI=null;AIsrc=null;aiUI()}
+ openDoc=null;$('#vwText').textContent='Open any document with View to read and search it here.';$('#vwThumbs').innerHTML='';$('#vwName').textContent='Nothing open';
+ b.textContent='Wipe all data from this device';renderAll();log('Wiped','All project data and stored API key removed from this device');toast('Everything wiped from this device')});
+$('#sealForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('#sealIn').value.trim().toUpperCase().replace(/[^0-9A-F]/g,'');const out=$('#sealOut');if(!A?.hasData){out.textContent='Load the project the bill came from first.';return}
+ const cur=(await sealOf()).replace(/-/g,'');out.textContent=v===cur?'✓ Matches — the corrected figures here are exactly the ones that were sealed.':'✗ Does not match — the figures here differ from the sealed bill, or it came from another project.';out.style.color=v===cur?'#9ff0cf':'#ffb3aa';log('Seal checked',v===cur?'match':'no match')});
+
+function renderAll(){renderDocs();renderData();renderSettings();renderChat();A=analyze();renderVerdict();renderChecks();renderSheet();renderClauses();renderSteps();save()}
+
+/* ---------- boot ---------- */
+function boot(d){
+ if(d&&d.S)S=merge(d.S);
+ else{try{const j=localStorage.getItem(KEY);if(j)S=merge(JSON.parse(j));if(localStorage.getItem(NOSTORE))S.sec.noStore=true}catch{}}
+ if(!S.audit.length)log('Session started','Cyrnn opened');
+ route();renderAll();
+}
+const H=window.claude?.hot;
+H?.snapshot?.(()=>({S:{...S,docs:S.docs.map(d=>({...d,sheets:undefined}))}}));
+H?.ready?H.ready(boot):boot(H?.data??{});
+}
+</script>
+<script>
+{
+/* ---------- 3D scanner scene ---------- */
+const cv=document.getElementById('scene');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function start3d(){
+ if(!window.THREE||!cv){if(cv)cv.hidden=true;return}
+ let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch{cv.hidden=true;return}
+ R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+ const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x060b22,9,24);
+ const cam=new THREE.PerspectiveCamera(38,2,0.1,100);cam.position.set(0,1.1,9);cam.lookAt(0,0,0);
+ // the bill sheet, drawn on a canvas
+ const tc=document.createElement('canvas');tc.width=512;tc.height=700;const g=tc.getContext('2d');
+ g.fillStyle='#0c1a4d';g.fillRect(0,0,512,700);g.strokeStyle='rgba(57,230,255,.95)';g.lineWidth=4;g.strokeRect(8,8,496,684);
+ g.fillStyle='rgba(57,230,255,.9)';g.fillRect(40,40,250,24);g.fillStyle='rgba(160,190,255,.45)';g.fillRect(40,76,170,12);
+ for(let i=0;i<13;i++){const y=120+i*40;g.fillStyle='rgba(160,190,255,.32)';g.fillRect(40,y,26,14);g.fillRect(84,y,250-((i*53)%110),14);g.fillStyle='rgba(200,220,255,.5)';g.fillRect(372,y,100,14)}
+ g.fillStyle='rgba(247,228,99,.95)';g.fillRect(300,650,172,22);
+ const tex=new THREE.CanvasTexture(tc);
+ const grp=new THREE.Group();grp.position.set(-.2,0,0);scene.add(grp);
+ const W=3,Hh=4.1;
+ grp.add(new THREE.Mesh(new THREE.PlaneGeometry(W,Hh),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide})));
+ const edgeMat=new THREE.LineBasicMaterial({color:0x39e6ff});
+ grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(W+.08,Hh+.08)),edgeMat));
+ for(let i=1;i<=2;i++){const s=new THREE.Mesh(new THREE.PlaneGeometry(W,Hh),new THREE.MeshBasicMaterial({color:0x3b4fd8,transparent:true,opacity:.22-i*.06,side:THREE.DoubleSide,depthWrite:false}));s.position.set(i*.38,i*.2,-i*.5);grp.add(s)}
+ // scanning beam
+ const beamMat=new THREE.MeshBasicMaterial({color:0x39e6ff,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,depthWrite:false});
+ const beam=new THREE.Mesh(new THREE.PlaneGeometry(W+.6,.05),beamMat);beam.position.z=.06;grp.add(beam);
+ const haloMat=new THREE.MeshBasicMaterial({color:0x39e6ff,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,depthWrite:false});
+ const halo=new THREE.Mesh(new THREE.PlaneGeometry(W+.6,.6),haloMat);halo.position.z=.05;grp.add(halo);
+ // orbit rings, core and floor
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(3.1,.012,8,140),new THREE.MeshBasicMaterial({color:0x39e6ff,transparent:true,opacity:.55}));ring.rotation.x=Math.PI/2.25;scene.add(ring);
+ const ring2=new THREE.Mesh(new THREE.TorusGeometry(3.7,.008,8,140),new THREE.MeshBasicMaterial({color:0x6f7dff,transparent:true,opacity:.4}));ring2.rotation.set(Math.PI/1.8,.45,0);scene.add(ring2);
+ const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,1),new THREE.MeshBasicMaterial({color:0x4a7dff,wireframe:true,transparent:true,opacity:.6}));core.position.set(2.7,1.4,.4);scene.add(core);
+ const grid=new THREE.GridHelper(34,44,0x39e6ff,0x1d3a8a);grid.position.y=-2.55;grid.material.transparent=true;grid.material.opacity=.3;scene.add(grid);
+ const pn=260,pos=new Float32Array(pn*3);for(let i=0;i<pn;i++){pos[i*3]=(Math.random()-.5)*18;pos[i*3+1]=Math.random()*6.5-2.5;pos[i*3+2]=(Math.random()-.5)*10-2}
+ const pgeo=new THREE.BufferGeometry();pgeo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const pts=new THREE.Points(pgeo,new THREE.PointsMaterial({color:0x9feeff,size:.035,transparent:true,opacity:.75}));scene.add(pts);
+ // issue markers on the sheet rows
+ const markers=new THREE.Group();grp.add(markers);
+ const sph=new THREE.SphereGeometry(.075,16,16),bar=new THREE.PlaneGeometry(W-.3,.17);
+ const rowY=i=>Hh/2-(120+i*40+7)/700*Hh;
+ function setState(s){
+  while(markers.children.length)markers.remove(markers.children[0]);
+  const hi=Math.min(s.high||0,8),md=Math.min(s.med||0,13-hi);
+  for(let i=0;i<hi+md;i++){const c=i<hi?0xff4d3d:0xf5a524;const y=rowY((i*5)%13);
+   const b=new THREE.Mesh(bar,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false}));b.position.set(0,y,.03);markers.add(b);
+   const m=new THREE.Mesh(sph,new THREE.MeshBasicMaterial({color:c}));m.position.set(W/2+.18,y,.08);m.userData.pulse=true;markers.add(m)}
+  const col=!s.done?0x39e6ff:s.high?0xff4d3d:s.med?0xf5a524:0x4fe0a0;
+  edgeMat.color.setHex(col);beamMat.color.setHex(col);haloMat.color.setHex(col);
+  if(reduce)R.render(scene,cam);
+ }
+ window.cyrnn3d=setState;setState(window.cyrnnLast||{high:0,med:0,done:false});
+ const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.position.z=w/h<1.4?11.5:9;cam.updateProjectionMatrix();R.render(scene,cam)};
+ const ro3=new ResizeObserver(size);ro3.observe(cv);size();
+ let mx=0,my=0,vis=true;
+ addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+ const io3=new IntersectionObserver(es=>{vis=es[0].isIntersecting});io3.observe(cv);
+ grp.rotation.set(-.1,-.42,0);
+ const clock=new THREE.Clock();
+ function tick(){
+  if(vis&&!document.hidden){
+   const t=clock.getElapsedTime();
+   beam.position.y=halo.position.y=Math.sin(t*1.05)*(Hh/2-.1);
+   grp.rotation.y=-.42+Math.sin(t*.3)*.12+mx*.45;grp.rotation.x=-.1+my*.22;grp.position.y=Math.sin(t*.8)*.08;
+   ring.rotation.z=t*.15;ring2.rotation.z=-t*.1;core.rotation.x=t*.4;core.rotation.y=t*.6;pts.rotation.y=t*.02;
+   markers.children.forEach((m,i)=>{if(m.userData.pulse)m.scale.setScalar(1+Math.sin(t*4+i)*.3)});
+   R.render(scene,cam);
+  }
+  requestAnimationFrame(tick);
+ }
+ if(reduce)R.render(scene,cam);else requestAnimationFrame(tick);
+}
+start3d();
+/* ---------- tilt on glass tiles ---------- */
+if(!reduce)document.addEventListener('pointermove',e=>{const el=e.target.closest?.('.tilt');document.querySelectorAll('.tilt').forEach(t=>{if(t!==el){t.style.removeProperty('--rx');t.style.removeProperty('--ry')}});if(!el)return;const r=el.getBoundingClientRect();el.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*10+'deg');el.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*10+'deg')},{passive:true});
+}
+</script>
+</body>
+</html>
