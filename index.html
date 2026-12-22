@@ -176,6 +176,7 @@ td.fixed input,td.fixed{box-shadow:inset 0 0 0 1px var(--cy);background:rgba(57,
 .checklist span{font-size:13px;padding:3px 10px;border-radius:20px;border:1px solid var(--line);background:var(--s1)}
 .checklist span.ok{border-color:rgba(79,224,160,.6);color:#9ff0cf}.checklist span.bad{border-color:var(--red);color:#ffb3aa}
 .conf{font-size:13px}
+.share{padding-bottom:30px}.share .btn{flex:none}
 .guide{padding-bottom:40px}.guide h3{margin-bottom:6px}.guide summary{cursor:pointer;min-height:28px}.guide details p{margin:10px 0 0}
 .match td{vertical-align:middle}
 @media(prefers-reduced-motion:reduce){.tilt{transform:none}}
@@ -392,6 +393,18 @@ td.fixed input,td.fixed{box-shadow:inset 0 0 0 1px var(--cy);background:rgba(57,
  <details class="card" style="margin-top:10px"><summary><b>Is Cyrnn free?</b></summary><p class="muted">Yes. All checks and exports are free and run in your browser. Optional AI reading uses your own Anthropic API key.</p></details>
  <details class="card" style="margin-top:10px"><summary><b>Are my bills uploaded to a server?</b></summary><p class="muted">No. Files are read inside your browser. Nothing is uploaded unless you use AI features, and even then PAN, GSTIN, Aadhaar, bank and contact details are masked first.</p></details>
  <details class="card" style="margin-top:10px"><summary><b>Which deductions does it check?</b></summary><p class="muted">GST (single, CGST+SGST or IGST), income tax TDS, GST TDS, labour welfare cess, security deposit, retention and any other recoveries you add.</p></details>
+</section>
+<section class="wrap share" aria-labelledby="shareH">
+ <div class="card row between">
+  <div><h3 id="shareH">Know someone who checks bills?</h3><p class="small muted" style="margin:4px 0 0">Share Cyrnn with your site engineers, accounts team or contractor groups. It's free.</p></div>
+  <div class="row">
+   <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=Free%20RA%20bill%20checker%3A%20finds%20wrong%20rates%2C%20quantities%2C%20GST%2FTDS%20mistakes%20and%20writes%20the%20corrected%20bill.%20https%3A%2F%2Fcyranomav.github.io%2Fcyrnn-bill-rectifier%2F">WhatsApp</a>
+   <a class="btn" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcyranomav.github.io%2Fcyrnn-bill-rectifier%2F">LinkedIn</a>
+   <a class="btn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=Free%20RA%20bill%20checker%20for%20contractors%20and%20engineers%20%E2%80%94%20finds%20every%20error%20and%20writes%20the%20corrected%20bill&url=https%3A%2F%2Fcyranomav.github.io%2Fcyrnn-bill-rectifier%2F">X</a>
+   <a class="btn" target="_blank" rel="noopener" href="https://t.me/share/url?url=https%3A%2F%2Fcyranomav.github.io%2Fcyrnn-bill-rectifier%2F&text=Free%20RA%20bill%20checker%20%E2%80%94%20finds%20every%20error%20and%20writes%20the%20corrected%20bill">Telegram</a>
+   <button id="btnShareCopy">Copy link</button>
+  </div>
+ </div>
 </section>
 <footer><div class="wrap">Cyrnn checks arithmetic and contract terms you give it. Confirm statutory rates and approvals with your contract and engineer-in-charge before payment. Your files stay in this browser unless you use AI reading, which sends their text to Claude.</div></footer>
 
@@ -1144,7 +1157,9 @@ function renderSheet(){
  sealOf().then(s=>{const e=$('#sealLine');if(e)e.textContent='Seal (SHA-256 of the corrected figures): '+s}).catch(()=>{});
 }
 async function sealOf(){return (await sha256hex(JSON.stringify(billAOA()))).slice(0,24).toUpperCase().match(/.{4}/g).join('-')}
-const sealed=async aoa=>aoaSafe(aoa.concat([[],['Seal (SHA-256 of the corrected figures)',await sealOf()]]));
+const SITE='https://cyranomav.github.io/cyrnn-bill-rectifier/';
+const sealed=async aoa=>aoaSafe(aoa.concat([[],['Seal (SHA-256 of the corrected figures)',await sealOf()],['Checked with Cyrnn, the free bill rectifier',SITE]]));
+$('#btnShareCopy').addEventListener('click',()=>copy(SITE,'Link copied — paste it anywhere'));
 $('#showWas').addEventListener('change',renderSheet);
 function billAOA(){
  const a=A,cols=formatCols(),m=corrMeta(),out=[];
@@ -1179,7 +1194,7 @@ $('#btnPdf').addEventListener('click',async()=>{if(!A.hasData)return toast('Add 
  doc.autoTable({startY:y+6,head:[cols.map(c=>c.label)],body:A.rows.map((r,i)=>cols.map(c=>{const v=cellVal(r,c.f,i);return isNumF(c.f)?fmtF(c.f,v):String(v??'').replace(/[^\x20-\x7e]/g,'')})),styles:{fontSize:7.5,cellPadding:3},headStyles:{fillColor:[11,20,51]},columnStyles:Object.fromEntries(cols.map((c,i)=>[i,isNumF(c.f)?{halign:'right'}:c.f==='desc'?{cellWidth:180}:{}]))});
  doc.autoTable({startY:doc.lastAutoTable.finalY+12,margin:{left:doc.internal.pageSize.getWidth()-340},body:summaryLines().map(l=>[l.label.replace(/[^\x20-\x7e]/g,''),mny(l.value)]),styles:{fontSize:9},columnStyles:{1:{halign:'right'}},theme:'grid'});
  doc.autoTable({startY:doc.lastAutoTable.finalY+16,head:[['#','Finding','Detail','Effect']],body:A.issues.map((i,n)=>[n+1,(i.code?i.code+' - ':'')+i.title,i.detail.replace(/[^\x20-\x7e]/g,''),i.impact?mny(i.impact):'']),styles:{fontSize:7.5},headStyles:{fillColor:[232,69,44]},columnStyles:{2:{cellWidth:400}}});
- const pages=doc.getNumberOfPages();for(let p=1;p<=pages;p++){doc.setPage(p);doc.setFontSize(7);doc.text('Seal (SHA-256): '+seal+'   ·   page '+p+' of '+pages,40,doc.internal.pageSize.getHeight()-16)}
+ const pages=doc.getNumberOfPages();for(let p=1;p<=pages;p++){doc.setPage(p);doc.setFontSize(7);doc.text('Seal (SHA-256): '+seal+'   ·   page '+p+' of '+pages+'   ·   Checked with Cyrnn: '+SITE,40,doc.internal.pageSize.getHeight()-16)}
  saveFile(fileBase()+'.pdf',doc.output('blob'))});
 
 /* ---------- settings ---------- */
