@@ -3,7 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cyrnn the bill rectifier</title>
+<title>Cyrnn – Free RA Bill Checker &amp; Contractor Bill Rectifier (BOQ, GST, TDS)</title>
+<meta name="description" content="Free online RA bill checker. Upload the tender, agreement, previous bill and current bill; Cyrnn checks rates against the BOQ, quantities, measurement book, GST, TDS, labour cess and security deposit, highlights every error and writes the corrected bill.">
+<meta name="keywords" content="RA bill checker, running account bill, contractor bill verification, bill rectification, BOQ rate check, measurement book, GST TDS works contract, labour cess, security deposit, bill audit software, invoice verification, construction bill checking">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Cyrnn">
+<meta name="theme-color" content="#060b22">
+<link rel="canonical" href="https://cyranomav.github.io/cyrnn-bill-rectifier/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='7' y='4' width='30' height='40' rx='4' fill='%233b4fd8'/%3E%3Crect x='12' y='11' width='18' height='3' rx='1.5' fill='%23eef1ff'/%3E%3Crect x='12' y='18' width='14' height='3' rx='1.5' fill='%23eef1ff'/%3E%3Ccircle cx='34' cy='34' r='11' fill='%23f7e463'/%3E%3Cpath d='M28.5 34.5l4 4 7-8' stroke='%230b1433' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cyrnn">
+<meta property="og:title" content="Cyrnn – Free RA Bill Checker & Bill Rectifier">
+<meta property="og:description" content="Checks contractor bills against the tender, BOQ, last bill and measurement book. Finds overcharged rates, wrong quantities, GST/TDS mistakes and writes the corrected bill.">
+<meta property="og:url" content="https://cyranomav.github.io/cyrnn-bill-rectifier/">
+<meta property="og:image" content="https://cyranomav.github.io/cyrnn-bill-rectifier/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cyrnn – Free RA Bill Checker & Bill Rectifier">
+<meta name="twitter:description" content="Find every error in a contractor bill and get the corrected bill in minutes. Free, private, runs in your browser.">
+<meta name="twitter:image" content="https://cyranomav.github.io/cyrnn-bill-rectifier/og.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Cyrnn – the bill rectifier","url":"https://cyranomav.github.io/cyrnn-bill-rectifier/","applicationCategory":"BusinessApplication","operatingSystem":"Web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"description":"Free online running account (RA) bill checker and rectifier for construction, electrical, supply, services and other contracts. Checks rates against the agreement and BOQ, quantities against the previous bill and measurement book, arithmetic, GST, TDS, GST TDS, labour cess, security deposit and retention, and produces the corrected bill in the previous bill's format.","featureList":["Reads PDF, scanned PDF, photos, Excel, Word","Rate check against agreement and BOQ","Measurement book quantity check","Deviation limit check","GST, TDS, labour cess, security deposit checks","Corrected bill export to Excel and PDF","AI expert panel review","Encrypted project files and audit trail"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is an RA bill checker?","acceptedAnswer":{"@type":"Answer","text":"An RA (running account) bill checker compares a contractor's monthly bill with the agreement rates, the previous bill and the measurement book, and finds wrong rates, quantities, arithmetic and deductions. Cyrnn does this automatically and writes the corrected bill."}},{"@type":"Question","name":"Is Cyrnn free?","acceptedAnswer":{"@type":"Answer","text":"Yes. All checks and exports are free and run in your browser. Optional AI reading uses your own Anthropic API key."}},{"@type":"Question","name":"Are my bills uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Files are read inside your browser. Nothing is uploaded unless you use AI features, and even then PAN, GSTIN, Aadhaar, bank and contact details are masked first."}},{"@type":"Question","name":"Which deductions does it check?","acceptedAnswer":{"@type":"Answer","text":"GST (single, CGST+SGST or IGST), income tax TDS, GST TDS, labour welfare cess, security deposit, retention and any other recoveries you add."}}]}]}</script>
 <meta name="claude:search" content="Cyrnn is a bill checking and rectification tool. Add a tender, rate agreement, the previous bill and the current bill; it reads PDFs, scanned pages, photos, Excel and Word files, checks rates, units, measurement book quantities, arithmetic, taxes and deductions, highlights every issue and builds a corrected bill in the previous bill's format. A glowing 3D scanner sweeps a floating bill on a dark futuristic screen; works like a running account bill checker, invoice audit or contract bill verification desk.">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -157,6 +176,7 @@ td.fixed input,td.fixed{box-shadow:inset 0 0 0 1px var(--cy);background:rgba(57,
 .checklist span{font-size:13px;padding:3px 10px;border-radius:20px;border:1px solid var(--line);background:var(--s1)}
 .checklist span.ok{border-color:rgba(79,224,160,.6);color:#9ff0cf}.checklist span.bad{border-color:var(--red);color:#ffb3aa}
 .conf{font-size:13px}
+.guide{padding-bottom:40px}.guide h3{margin-bottom:6px}.guide summary{cursor:pointer;min-height:28px}.guide details p{margin:10px 0 0}
 .match td{vertical-align:middle}
 @media(prefers-reduced-motion:reduce){.tilt{transform:none}}
 @media(max-width:600px){.verdict b{font-size:16px;overflow-wrap:normal;white-space:nowrap}.verdict>div{padding:12px}}
@@ -171,7 +191,7 @@ td.fixed input,td.fixed{box-shadow:inset 0 0 0 1px var(--cy);background:rgba(57,
   <div class="brand">
    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="4" width="30" height="40" rx="4" fill="#3b4fd8"/><rect x="12" y="11" width="18" height="3" rx="1.5" fill="#eef1ff"/><rect x="12" y="18" width="14" height="3" rx="1.5" fill="#eef1ff"/><rect x="12" y="25" width="16" height="3" rx="1.5" fill="#e8452c"/><circle cx="34" cy="34" r="11" fill="#f7e463"/><path d="M28.5 34.5l4 4 7-8" stroke="#0b1433" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
    <h1>Cyrnn</h1>
-   <p>the bill rectifier · reads the tender, agreement and last bill, checks this month's bill, and writes the corrected one</p>
+   <p>the bill rectifier · a free RA bill checker that reads the tender, agreement and last bill, checks this month's bill, and writes the corrected one</p>
   </div>
   <div class="status3d" id="status3d"><i></i><span id="status3dT">Scanner ready — add documents</span></div>
   </div><canvas id="scene" aria-hidden="true"></canvas></div>
@@ -358,6 +378,21 @@ td.fixed input,td.fixed{box-shadow:inset 0 0 0 1px var(--cy);background:rgba(57,
   </div>
  </section>
 </main>
+<section class="wrap guide" aria-labelledby="guideH">
+ <h2 id="guideH">Check a contractor's RA bill in minutes</h2>
+ <p class="muted">Cyrnn is a free running account (RA) bill checker for public works, construction, electrical, roads, supply, services, IT, transport, utilities and healthcare contracts. It compares the present bill with the tender or agreement, the previous bill and the measurement book, finds every mistake, and writes the corrected bill in the previous bill's own format.</p>
+ <div class="grid4" style="margin-top:16px">
+  <div class="card"><h3>Rates against the BOQ</h3><p class="small muted">Every billed rate is matched to the agreement or schedule of rates, with unit conversion (MT↔kg, sqft↔sqm, cft↔cum). Higher rates are cut back; extra items are held until a rate is approved.</p></div>
+  <div class="card"><h3>Quantities and measurements</h3><p class="small muted">Previous quantities must equal the last bill's up-to-date figures. Up-to-date quantities are checked against the measurement book and the deviation limit in the contract.</p></div>
+  <div class="card"><h3>Arithmetic and digit slips</h3><p class="small muted">Quantity × rate, column totals, gross and net are recomputed. Cyrnn says when a difference looks like a decimal-point slip or swapped digits.</p></div>
+  <div class="card"><h3>GST, TDS and deductions</h3><p class="small muted">GST (CGST + SGST or IGST), income-tax TDS, GST TDS, labour welfare cess, security deposit, retention and recoveries are checked against the rules you set or the clauses Cyrnn finds in the agreement.</p></div>
+ </div>
+ <h2 style="margin-top:28px">Questions</h2>
+ <details class="card" style="margin-top:10px"><summary><b>What is an RA bill checker?</b></summary><p class="muted">An RA (running account) bill checker compares a contractor's monthly bill with the agreement rates, the previous bill and the measurement book, and finds wrong rates, quantities, arithmetic and deductions. Cyrnn does this automatically and writes the corrected bill.</p></details>
+ <details class="card" style="margin-top:10px"><summary><b>Is Cyrnn free?</b></summary><p class="muted">Yes. All checks and exports are free and run in your browser. Optional AI reading uses your own Anthropic API key.</p></details>
+ <details class="card" style="margin-top:10px"><summary><b>Are my bills uploaded to a server?</b></summary><p class="muted">No. Files are read inside your browser. Nothing is uploaded unless you use AI features, and even then PAN, GSTIN, Aadhaar, bank and contact details are masked first.</p></details>
+ <details class="card" style="margin-top:10px"><summary><b>Which deductions does it check?</b></summary><p class="muted">GST (single, CGST+SGST or IGST), income tax TDS, GST TDS, labour welfare cess, security deposit, retention and any other recoveries you add.</p></details>
+</section>
 <footer><div class="wrap">Cyrnn checks arithmetic and contract terms you give it. Confirm statutory rates and approvals with your contract and engineer-in-charge before payment. Your files stay in this browser unless you use AI reading, which sends their text to Claude.</div></footer>
 
 <div class="modal" id="camModal" role="dialog" aria-modal="true" aria-label="Camera scan">
